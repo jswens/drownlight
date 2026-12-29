@@ -1,0 +1,72 @@
+{
+  "$schema": "../../schema/game.schema.json",
+  "id": "drownlight",
+  "players": { "min": 2, "max": 4 },
+  "resources": ["coin", "oil", "pearl", "crew", "renown"],
+  "factions": [
+    { "id": "lamp", "standing": true },
+    { "id": "toll", "standing": true },
+    { "id": "choir", "standing": true },
+    { "id": "sea", "standing": false }
+  ],
+  "settings": {
+    "winAt": 8,
+    "winResource": "renown",
+    "tieBreak": ["pearl", "coin"],
+    "handSize": 5,
+    "captainsPerRound": 2,
+    "marketSize": 5,
+    "crewResource": "crew",
+    "maxCrewPerSend": 3,
+    "strength": { "crew": 1, "beast": 4, "cannon": 1 },
+    "standing": { "rewardAt": 3, "reward": { "renown": 1 } },
+    "sharedSpaces": { "allowed": false, "cost": {} },
+    "closedSpacesPerRound": 0,
+    "beastPrize": { "multiply": 2, "items": "all" }
+  },
+  "start": {
+    "resources": { "coin": 2, "oil": 1, "crew": 3 },
+    "standing": {},
+    "tricks": 1,
+    "deck": {
+      "deckhand": 2,
+      "cutlass": 2,
+      "clerk": 1,
+      "lamp-tender": 1,
+      "bell-ringer": 1,
+      "harbour-pass": 1,
+      "bosun": 1,
+      "storm-pilot": 1
+    }
+  },
+  "variants": [
+    {
+      "id": "beast-prize",
+      "name": "A {resource.beast} doubles your prize",
+      "default": "all",
+      "options": [
+        { "id": "all", "name": "All of it", "set": { "beastPrize": { "multiply": 2, "items": "all" } } },
+        { "id": "first", "name": "First item only", "set": { "beastPrize": { "multiply": 2, "items": 1 } } },
+        { "id": "none", "name": "Not at all", "set": { "beastPrize": { "multiply": 1, "items": "all" } } }
+      ]
+    },
+    {
+      "id": "shared-spaces",
+      "name": "{word.harbour+} can be shared",
+      "default": "no",
+      "options": [
+        { "id": "no", "name": "One {word.captain} each", "set": { "sharedSpaces": { "allowed": false, "cost": {} } } },
+        { "id": "pay", "name": "Pay {resource.coin*2} to join", "set": { "sharedSpaces": { "allowed": true, "cost": { "coin": 2 } } } }
+      ]
+    },
+    {
+      "id": "closed-spaces",
+      "name": "Closed {word.harbour} mode",
+      "default": "off",
+      "options": [
+        { "id": "off", "name": "Off", "set": { "closedSpacesPerRound": 0 } },
+        { "id": "one", "name": "Flip one face down each round", "set": { "closedSpacesPerRound": 1 } }
+      ]
+    }
+  ]
+}

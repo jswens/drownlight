@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schema/spaces.schema.json",
+  "lamp-hall": { "flag": "lamp", "pay": { "oil": 1 }, "gain": { "lamp": 1, "draw": 2 } },
+  "shipwright": { "flag": "lamp", "pay": { "coin": 3 }, "gain": { "crew": 3 } },
+  "toll-bridge": { "flag": "toll", "gain": { "toll": 1, "coin": 2 } },
+  "oil-slick": { "flag": "sea", "gain": { "oil": 2 }, "sendsCrew": true },
+  "pearl-beds": { "flag": "sea", "gain": { "pearl": 1, "crew": 1 }, "sendsCrew": true },
+  "storm-gate": { "flag": "sea", "pay": { "oil": 2 }, "gain": { "crew": 4 }, "sendsCrew": true },
+  "chapel": { "flag": "choir", "gain": { "choir": 1, "trick": 1 } },
+  "bell-trench": { "flag": "choir", "needs": { "choir": 2 }, "pay": { "pearl": 1 }, "gain": { "beast": 1 } },
+  "exchange": { "flag": "toll", "pay": { "oil": 2 }, "gain": { "coin": 5 } }
+}

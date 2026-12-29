@@ -1,0 +1,64 @@
+/* Screens outside a game: the list of games, creating one, and messages. */
+.page {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 28px 18px 40px;
+  display: grid;
+  gap: 18px;
+}
+.page h1 {
+  font-size: 40px;
+  color: #fbe3c0;
+  text-shadow: 0 2px 0 #0008;
+}
+.page h2 {
+  font-size: 26px;
+}
+.panel {
+  background: var(--felt);
+  border-radius: 10px;
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+  box-shadow: 0 3px 9px #0008;
+}
+.panel a {
+  color: #fff;
+}
+.player-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 8px;
+  align-items: end;
+}
+.game-links {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.game-links li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.game-links li > span {
+  flex: 1;
+}
+.panel .button {
+  text-decoration: none;
+}
+.field select {
+  font:
+    400 17px/1.3 'Fira Sans Condensed',
+    'Arial Narrow',
+    sans-serif;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+}

@@ -1,0 +1,58 @@
+/* Compact: every space on one readable line. */
+.lines {
+  flex: 1;
+  margin: 4px 8px 8px;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 5px 10px 5px 5px;
+  background: var(--stock);
+  color: var(--ink);
+  border-radius: 5px;
+  text-align: left;
+}
+.line .picture {
+  flex: 0 0 58px;
+  height: 42px;
+  border-radius: 3px;
+}
+.line .line-main {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+}
+.line .line-main b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.line .boat {
+  width: 24px;
+  height: 22px;
+}
+.line .card-cost {
+  border-right: 1.5px solid var(--ink);
+  padding-right: 0.45em;
+  margin-right: 0.45em;
+}
+.line.lit {
+  outline: 4px solid var(--mag);
+  outline-offset: -1px;
+}
+.line.dim {
+  opacity: 0.62;
+}
+.line-prize {
+  background: #3b2718;
+  color: #fff;
+}
+.lines .nameplates {
+  margin: 2px 0;
+}

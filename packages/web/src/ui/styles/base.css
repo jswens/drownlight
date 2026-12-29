@@ -1,0 +1,83 @@
+/* Colours, type and the wooden table. Magenta always marks something the player can act on. */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='420'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.005 .16' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .02 0 0 0 2 -.7'/%3E%3C/filter%3E%3Crect width='600' height='420' filter='url(%23g)'/%3E%3Cpath d='M0 104h600M0 209h600M0 314h600M0 419h600' stroke='%231c0e06' stroke-width='2' opacity='.7'/%3E%3C/svg%3E");
+  color-scheme: light dark;
+  --wood: light-dark(#7b4f31, #3d2618);
+  --sea: light-dark(#6fb7ce, #123f52);
+  --line: light-dark(#4d9ab4, #226a82);
+  --felt: light-dark(#114a5e, #0a2a37);
+  --print: light-dark(#0d3c4d, #a9cfdb);
+  --mag: #c4167a;
+  --pink: #ff9ccb;
+  --ink: #14222b;
+  --stock: #fff;
+  --sand: #f3d382;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  color: #fff6e8;
+  font:
+    16px/1.35 'Fira Sans Condensed',
+    'Roboto Condensed',
+    'Arial Narrow',
+    sans-serif;
+  overflow-x: clip;
+  background: var(--wood) var(--grain);
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+h1,
+h2 {
+  font-family: 'Stardos Stencil', Georgia, serif;
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0;
+}
+h3,
+p {
+  margin: 0;
+}
+.game {
+  max-width: 440px;
+  min-height: max-content;
+  height: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

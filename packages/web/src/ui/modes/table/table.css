@@ -1,0 +1,82 @@
+/* The tabletop: board spaces around the prize on a printed mat. */
+.board {
+  flex: 1 1 auto;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(80px, 1fr) auto auto minmax(80px, 1fr) minmax(80px, 1fr);
+  gap: 7px;
+  margin: 2px 7px 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--sea);
+  box-shadow:
+    0 2px 0 #0007,
+    0 4px 9px #0009;
+}
+.board::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1.5px dashed #ffffff80;
+  border-radius: 7px;
+  pointer-events: none;
+}
+.mat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mat img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.board .card-space {
+  height: 100%;
+  font-size: 13.5px;
+  transition: translate 0.15s;
+}
+.card-space.lit {
+  outline: 4px solid var(--mag);
+  outline-offset: 0;
+  translate: 0 -2px;
+  z-index: 2;
+}
+.card-space.dim {
+  filter: brightness(0.7) saturate(0.75);
+}
+.card-space .boat {
+  position: absolute;
+  right: -5px;
+  top: -8px;
+  width: 31px;
+  height: 28px;
+  z-index: 3;
+}
+.card-space .boat + .boat {
+  right: 19px;
+}
+.board > .card-prize {
+  grid-column: 1/-1;
+  height: 92px;
+  width: 100%;
+  font-size: 14.5px;
+}
+
+@media (max-height: 800px) {
+  .board {
+    grid-template-rows: minmax(72px, 1fr) auto auto minmax(72px, 1fr) minmax(72px, 1fr);
+    gap: 6px;
+    padding: 9px;
+    margin-top: 0;
+  }
+  .board > .card-prize {
+    height: 82px;
+    font-size: 13px;
+  }
+}

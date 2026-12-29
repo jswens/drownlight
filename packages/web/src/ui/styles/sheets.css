@@ -1,0 +1,411 @@
+/* Panels that slide up over the table. */
+dialog {
+  border: 0;
+  padding: 0;
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 440px;
+  max-height: 94%;
+  background: var(--felt);
+  color: #fff;
+  border-radius: 14px 14px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #0a0503b3;
+}
+.sheet {
+  padding: 20px 16px 14px;
+  display: grid;
+  gap: 14px;
+}
+.sheet h2 {
+  font-size: 28px;
+}
+.sheet h3 {
+  font-size: 17px;
+  line-height: 1.2;
+}
+.sheet .foot {
+  display: flex;
+  gap: 8px;
+  position: sticky;
+  bottom: 0;
+  background: var(--felt);
+  padding: 8px 0 4px;
+  z-index: 5;
+}
+.soft {
+  color: #c2dbe3;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid #ffffff33;
+}
+.row > :first-child {
+  flex: 1;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.step button {
+  width: 44px;
+  height: 44px;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+.step output {
+  min-width: 36px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 20px;
+}
+.step button:disabled {
+  opacity: 0.3;
+}
+.choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border: 2px solid #fff;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.choices button {
+  min-height: 46px;
+  padding: 4px 6px;
+  font-size: 15px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.choices button + button {
+  border-left: 2px solid #fff;
+}
+.choices [aria-pressed='true'] {
+  background: var(--mag);
+}
+.totals {
+  display: flex;
+  gap: 18px;
+  font-size: 20px;
+}
+.note {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 5px;
+  padding: 13px 15px;
+  display: grid;
+  gap: 8px;
+  box-shadow: 0 3px 8px #0008;
+}
+.log {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.log li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.shop {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 8px;
+  justify-items: center;
+}
+.shop > button {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  justify-items: center;
+}
+.shop .card {
+  font-size: 16px;
+}
+.shop button:disabled .card {
+  filter: brightness(0.55);
+}
+.shop .tag {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  border-radius: 5px;
+  padding: 4px 10px;
+}
+.shop [aria-pressed='true'] .card {
+  outline: 4px solid var(--mag);
+}
+.shop [aria-pressed='true'] .tag {
+  background: var(--mag);
+  color: #fff;
+}
+.big {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+.big .card-hand {
+  font-size: 31px;
+}
+.big .card-space {
+  font-size: 25px;
+  width: 10.5em;
+  height: 8.6em;
+}
+.big .card-prize {
+  font-size: 17px;
+  width: 100%;
+  height: 9em;
+}
+.big .card {
+  box-shadow:
+    0 2px 0 #0005,
+    0 8px 18px #000a;
+}
+.big .token-big {
+  width: 130px;
+  height: 130px;
+  font-size: 113px;
+}
+.big .token-big .token {
+  width: 130px;
+  height: 130px;
+}
+.big .token-big .token-flag {
+  width: 150px;
+  height: 109px;
+  margin-top: 10px;
+}
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 9px;
+  justify-items: center;
+}
+.grid3 .card {
+  rotate: none;
+}
+.grid3 .card-hand {
+  font-size: 16px;
+}
+.grid3 .card-space {
+  width: 100%;
+  height: 98px;
+  font-size: 13px;
+}
+.grid2 {
+  display: grid;
+  gap: 10px;
+}
+.grid2 .card-prize {
+  width: 100%;
+  height: 88px;
+}
+.tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  font-weight: 600;
+  text-align: center;
+  font-size: 15px;
+  width: 100%;
+  padding: 8px 2px;
+  line-height: 1.15;
+}
+.tile .token {
+  width: 52px;
+  height: 52px;
+}
+.tile .token-flag {
+  width: 66px;
+  height: 48px;
+}
+.tabs {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 0 6px;
+  margin-right: -16px;
+}
+.tabs button {
+  flex: none;
+  min-height: 42px;
+  padding: 0 13px;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.tabs [aria-pressed='true'] {
+  background: var(--mag);
+  border-color: var(--mag);
+}
+.field {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+.field input,
+.field textarea {
+  font:
+    400 17px/1.3 'Fira Sans Condensed',
+    'Arial Narrow',
+    sans-serif;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+}
+input[type='range'] {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--pink);
+  background: none;
+  padding: 0;
+}
+.file-button {
+  position: relative;
+  overflow: hidden;
+}
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  font-size: 60px;
+  cursor: pointer;
+}
+.file-button:focus-within {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+.draggable .picture,
+.draggable .token-custom {
+  cursor: grab;
+  touch-action: none;
+}
+.error {
+  background: #fff;
+  color: #a3123f;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.fight {
+  display: grid;
+  gap: 5px;
+  padding: 10px 0;
+  border-top: 1px solid #ffffff33;
+}
+.fight > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fight b:last-child {
+  margin-left: auto;
+  font-size: 21px;
+}
+.fight .cube {
+  width: 15px;
+  height: 15px;
+}
+.fight .token {
+  width: 25px;
+  height: 25px;
+}
+.fight strong {
+  width: 62px;
+}
+.pair {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 0;
+}
+.stack {
+  display: grid;
+  gap: 8px;
+}
+.wins {
+  padding-left: 28px;
+}
+.highlight {
+  color: var(--pink);
+  font-weight: 700;
+}
+.link {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.side-by-side {
+  display: flex;
+  gap: 8px;
+}
+.zoom {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.word-row {
+  width: 100%;
+  text-align: left;
+}
+.word-sample {
+  font:
+    700 34px/1.1 'Stardos Stencil',
+    Georgia,
+    serif;
+  text-align: center;
+}
+.pick-space,
+.pick-prize {
+  width: 100%;
+}
+.trick-offer .card-hand {
+  font-size: 18px;
+}
+.log .log-round {
+  padding-top: 5px;
+  color: #c2dbe3;
+  font-weight: 600;
+}
+.note .log .log-round {
+  color: #4b626d;
+}
+.card-back.mat {
+  width: 9.5em;
+  height: 7.5em;
+}
+.mat-sample {
+  background: var(--sea);
+}
+.choices button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.choices button:disabled[aria-pressed='true'] {
+  opacity: 0.85;
+}
+.sheet > .card-prize {
+  width: 100%;
+  height: 96px;
+}

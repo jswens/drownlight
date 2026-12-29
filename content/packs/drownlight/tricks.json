@@ -1,0 +1,6 @@
+{
+  "$schema": "../../schema/tricks.schema.json",
+  "fog-bank": { "strength": 3 },
+  "boarding-hooks": { "strength": 2 },
+  "false-flare": { "strength": 4 }
+}

@@ -1,0 +1,66 @@
+# Architecture
+
+```
+ content/*.json, art            the game's data: rules, names, pictures
+        │  checked by packages/content
+        ▼
+ packages/engine                applyMove(pack, state, seat, move) → new state
+        ▲                 ▲
+        │                 │
+ packages/server      packages/web          both also use packages/bots
+ owns every game      draws it, one folder per display mode
+ SQLite, move log     sends moves, never decides anything
+        ▲                 │
+        └── packages/protocol ──┘
+```
+
+Packages only depend on ones above them in this drawing. `packages/engine/test/boundaries.test.ts` enforces it.
+
+## The ideas it rests on
+
+**The engine is one pure function.** It takes a game and a move and returns the next game. It never touches the screen, the network or the disk, so the same code runs on the server, in tests, in the simulator and in the demo.
+
+**A game is its setup plus its moves.** Randomness comes from a seed kept in the state. Replaying the log gives exactly the same game, which a test checks. The server also stores the latest state, so it doesn't replay on every request.
+
+**The server decides.** A browser sends "place this card there"; the server checks it, saves the move and the new state in one transaction, and only then tells anyone.
+
+**Players only get what they may see.** `viewFor` lists every field a player receives, so something new in the state stays hidden until someone adds it there.
+
+**Rules are data where they can be.** Cards, costs, rewards and numbers come from the pack. A homebrew variant is a set of settings to replace. Code is needed only for a new kind of effect.
+
+**A game keeps the rules it started with.** The pack is copied into the game when it is created, so editing a card never changes a game in progress.
+
+## Where the layout comes from
+
+- **boardgame.io**: a pure reducer, a player view that strips secrets, seeded randomness in the state, and storage behind an interface.
+- **terraforming-mars**: client, server and shared code kept apart, a swappable database, and a private link per player instead of accounts.
+- **Board Game Arena Studio**: static game material in its own files, and art apart from logic.
+
+## What happens on a move
+
+1. `web/ui` calls `session.submit(move)`. A session is a game on the server (`online/`) or on the device (`local/`); the screens can't tell which.
+2. `POST /api/games/:id/moves` carries the move and the number of moves the player had seen. If the game has moved on, the server says so and the screen catches up.
+3. `GameService` runs the engine, appends to the log, lets bots answer, then tells open screens and the turn alerts.
+4. Screens fetch their own view.
+
+## The database
+
+`data/games.db` is SQLite with two tables. `games` has the setup, the rules copy, the seats and the latest state as JSON. `moves` has one row per move and is never edited. Links are stored only as hashes. `GET /api/games/:id/history` with the host key returns a whole game for debugging or replays. [api.md](api.md) lists every request.
+
+## How to add…
+
+| To add                                           | Do this                                                                                                                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| A card, space, prize, trick, resource or faction | Edit `content/`. See [homebrew.md](homebrew.md)                                                                          |
+| A new kind of effect                             | Name it in `SPECIAL_EFFECTS` (`engine/src/pack.ts`), handle it in `engine/src/effects.ts`, name it in the theme          |
+| A new setting                                    | Add it to `Settings` (`engine/src/pack.ts`) and the schema (`content/src/pack-schema.ts`), then read it where it matters |
+| A new move                                       | One file in `engine/src/moves/`, listed in `moves/index.ts`, plus its shape in `protocol`                                |
+| A display mode                                   | One folder in `web/src/ui/modes/`, listed in `modes/index.ts`                                                            |
+| Another alert channel                            | One function in `server/src/notify/channels.ts`                                                                          |
+| Another database                                 | A class that implements `GameStore` (`server/src/games/store.ts`)                                                        |
+
+## Known limits
+
+- There are no accounts. A private link is the key to a seat, so treat it like a password.
+- One server process at a time. SQLite and the live updates both assume it.
+- Turn alerts go to one group chat per server, not one per game.

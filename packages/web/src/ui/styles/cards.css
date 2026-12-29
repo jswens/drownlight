@@ -1,0 +1,236 @@
+/* Card faces, tokens and wooden pieces. Sizes are in em, so one style serves the hand, the shop and the close-up. */
+.token {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  vertical-align: -0.2em;
+}
+.token-flag {
+  width: 1.45em;
+  height: 1.05em;
+  flex: none;
+  vertical-align: -0.12em;
+}
+.token-custom {
+  display: inline-block;
+  overflow: hidden;
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 0 0 1px currentColor;
+}
+.token-flag.token-custom {
+  border-radius: 1px;
+}
+.amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.14em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.amounts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.1em 0.45em;
+  align-items: center;
+}
+.picture,
+.token-custom {
+  position: relative;
+  overflow: hidden;
+}
+.picture {
+  display: block;
+  background: #0f4a60;
+  border-radius: 0.2em;
+  flex: 1 1 0;
+  min-height: 1.6em;
+}
+.picture img,
+.token-custom img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* one physical card */
+.card {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--stock);
+  color: var(--ink);
+  border-radius: 0.45em;
+  padding: 0.24em;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.1;
+  box-shadow:
+    0 1px 0 #0005,
+    0 0.18em 0.4em #0009;
+  rotate: var(--r, 0deg);
+}
+.card-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.card-flags {
+  position: absolute;
+  left: 0.4em;
+  top: 0.4em;
+  display: grid;
+  gap: 0.2em;
+  font-size: 1em;
+  z-index: 1;
+}
+.card-flags > * {
+  box-shadow: 0 1px 2px #0008;
+}
+.card-flags:has(> :nth-child(3)) {
+  font-size: 0.72em;
+}
+.card-hand {
+  width: 6.3em;
+  height: 9.1em;
+}
+.card-hand .card-name {
+  padding: 0.24em 0.12em 0;
+  font-size: 1em;
+}
+.card-hand .card-effects {
+  padding: 0.14em 0.12em 0.2em;
+  min-height: 1.4em;
+}
+.card-hand .card-reveal {
+  margin: auto -0.24em -0.24em;
+  background: var(--sand);
+  border-radius: 0 0 0.45em 0.45em;
+  padding: 0.24em 0.4em;
+  min-height: 1.75em;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-weight: 700;
+}
+.card-hand.card-trick {
+  background: #6f45a5;
+  color: #fff;
+}
+.card-hand.card-trick .card-reveal {
+  background: #4f2c80;
+}
+.homebrew {
+  color: var(--mag);
+  font-weight: 700;
+  font-size: 0.93em;
+}
+.card-space .card-name {
+  text-align: center;
+  display: block;
+  padding: 0.2em 0 0.08em;
+  -webkit-line-clamp: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.card-space .card-effects {
+  display: flex;
+  justify-content: center;
+  gap: 0.4em;
+  align-items: center;
+  min-height: 1.35em;
+  padding-bottom: 0.08em;
+}
+.card-space .card-cost {
+  border-right: 1.5px solid var(--ink);
+  padding-right: 0.4em;
+}
+.card-space .go {
+  position: absolute;
+  right: 0.35em;
+  top: 0.35em;
+  background: #fffd;
+  border-radius: 0.3em;
+  padding: 0.08em 0.2em;
+  font-size: 0.93em;
+  line-height: 1;
+  color: var(--ink);
+}
+.card-prize {
+  flex-direction: row;
+  background: #3b2718;
+  color: #fff;
+}
+.card-prize .picture {
+  flex: 1 1 58%;
+}
+.card-prize .card-plate {
+  position: absolute;
+  left: 0.5em;
+  bottom: 0.5em;
+  font:
+    700 1.35em/1 'Stardos Stencil',
+    Georgia,
+    serif;
+  background: #3b2718e6;
+  padding: 0.22em 0.4em;
+  border-radius: 0.15em;
+  max-width: 58%;
+}
+.card-prize .card-places {
+  flex: 0 0 40%;
+  display: grid;
+  align-content: space-evenly;
+  padding: 0.1em 0.3em 0.1em 0.6em;
+  font-size: 1.05em;
+}
+.card-prize .card-places > span {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+}
+.card-prize i {
+  font-style: normal;
+  color: #e4c9ad;
+  width: 1.75em;
+}
+.card-back {
+  background: #fff;
+}
+.cube {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  background: var(--c);
+  box-shadow:
+    2px 2px 0 color-mix(in srgb, var(--c), #000 45%),
+    inset 1px 1px 0 #fff6;
+  margin: 0 2px 2px 0;
+  flex: none;
+}
+.boat {
+  width: 20px;
+  height: 18px;
+  flex: none;
+  overflow: visible;
+}
+.token img,
+.token-flag img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.token,
+.token-flag {
+  display: inline-block;
+}
+.cubes {
+  display: inline-flex;
+  flex-wrap: wrap;
+}

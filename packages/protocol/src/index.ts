@@ -1,0 +1,76 @@
+/** The contract between the server and the web app: what is sent, and how requests are checked. */
+import type { GamePack, Move, PlayerView, Seat } from '@drownlight/engine';
+import { z } from 'zod';
+
+const id = z.string().min(1).max(60);
+
+export const MOVE = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('place'), card: id, space: id, crew: z.int().min(0).max(999) }),
+  z.strictObject({ type: z.literal('endTurn') }),
+  z.strictObject({
+    type: z.literal('raiseSails'),
+    buy: z.array(id).max(20),
+    trickOrder: z.enum(['win', 'ask', 'never']),
+  }),
+  z.strictObject({ type: z.literal('answerTrick'), trick: id.nullable() }),
+  z.strictObject({
+    type: z.literal('adjust'),
+    changes: z
+      .array(z.strictObject({ seat: z.int().min(0).max(7), key: id, to: z.int().min(0).max(999) }))
+      .min(1)
+      .max(100),
+  }),
+  z.strictObject({ type: z.literal('setVariant'), variant: id, option: id }),
+  z.strictObject({ type: z.literal('undo') }),
+]) satisfies z.ZodType<Move>;
+
+/** `seq` is the number of moves the player had seen, so two moves made at once can't both land. */
+export const SUBMIT_MOVE = z.strictObject({ seq: z.int().min(0), move: MOVE });
+export type SubmitMove = z.output<typeof SUBMIT_MOVE>;
+
+export type PlayerKind = 'human' | 'bot';
+
+export const CREATE_GAME = z.strictObject({
+  pack: id,
+  theme: id,
+  players: z
+    .array(z.strictObject({ name: z.string().trim().min(1).max(20), kind: z.enum(['human', 'bot']) }))
+    .min(2)
+    .max(8),
+  variants: z.record(id, id).default({}),
+});
+export type CreateGame = z.input<typeof CREATE_GAME>;
+
+export interface GameInfo {
+  id: string;
+  theme: string;
+  players: { name: string; kind: PlayerKind }[];
+}
+
+export interface GameSnapshot {
+  seq: number;
+  view: PlayerView;
+}
+
+/** Everything a player's screen needs when it opens a game. */
+export interface GameOpened extends GameSnapshot {
+  game: GameInfo;
+  pack: GamePack;
+}
+
+/** `path` is the player's private link. Anyone who has it can play as them. */
+export interface GameCreated {
+  id: string;
+  links: { seat: Seat; name: string; kind: PlayerKind; path: string | null }[];
+}
+
+export interface ServerInfo {
+  packs: { id: string; pack: GamePack; themes: string[] }[];
+}
+
+export type ApiErrorCode =
+  'badRequest' | 'unauthorized' | 'notFound' | 'outOfDate' | 'illegalMove' | 'tooLarge' | 'internal';
+
+export interface ApiError {
+  error: { code: ApiErrorCode; message: string };
+}

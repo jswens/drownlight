@@ -1,0 +1,66 @@
+{
+  "$schema": "../../schema/theme.schema.json",
+  "id": "drownlight",
+  "items": {
+    "word.title": { "name": "Drownlight" },
+    "word.captain": { "name": "captain", "plural": "captains" },
+    "word.harbour": { "name": "harbour", "plural": "harbours" },
+    "word.wreck": { "name": "wreck" },
+    "word.sail": { "name": "Raise sails" },
+
+    "card.deckhand": { "name": "Deckhand", "art": "art/card-deckhand.svg" },
+    "card.cutlass": { "name": "Old cutlass", "art": "art/card-cutlass.svg" },
+    "card.clerk": { "name": "Ledger clerk", "art": "art/card-clerk.svg" },
+    "card.lamp-tender": { "name": "Lamp tender", "art": "art/card-lamp-tender.svg" },
+    "card.bell-ringer": { "name": "Bell ringer", "art": "art/card-bell-ringer.svg" },
+    "card.harbour-pass": { "name": "Harbour pass", "art": "art/card-harbour-pass.svg" },
+    "card.bosun": { "name": "Bosun", "art": "art/card-bosun.svg" },
+    "card.storm-pilot": { "name": "Storm pilot", "art": "art/card-storm-pilot.svg" },
+    "card.pearl-diver": { "name": "Pearl diver", "art": "art/card-pearl-diver.svg" },
+    "card.toll-captain": { "name": "Toll captain", "art": "art/card-toll-captain.svg" },
+    "card.mirror-keeper": { "name": "Mirror keeper", "art": "art/card-mirror-keeper.svg" },
+    "card.choir-master": { "name": "Choir master", "art": "art/card-choir-master.svg" },
+    "card.grey-corsair": { "name": "Grey corsair", "art": "art/card-grey-corsair.svg" },
+    "card.night-signal": { "name": "Night signal", "art": "art/card-night-signal.svg" },
+    "card.siren-song": { "name": "Siren song", "text": "Move one {resource.crew} at the {word.wreck} from any player to any other player.", "art": "art/card-siren-song.svg" },
+
+    "space.lamp-hall": { "name": "Lamp hall", "art": "art/space-lamp-hall.svg" },
+    "space.shipwright": { "name": "Shipwright", "art": "art/space-shipwright.svg" },
+    "space.toll-bridge": { "name": "Toll bridge", "art": "art/space-toll-bridge.svg" },
+    "space.oil-slick": { "name": "Oil slick", "art": "art/space-oil-slick.svg" },
+    "space.pearl-beds": { "name": "Pearl beds", "art": "art/space-pearl-beds.svg" },
+    "space.storm-gate": { "name": "Storm gate", "art": "art/space-storm-gate.svg" },
+    "space.chapel": { "name": "Chapel", "art": "art/space-chapel.svg" },
+    "space.bell-trench": { "name": "Bell trench", "art": "art/space-bell-trench.svg" },
+    "space.exchange": { "name": "Exchange", "art": "art/space-exchange.svg" },
+
+    "prize.gilded-barge": { "name": "Gilded Barge", "art": "art/prize-gilded-barge.svg" },
+    "prize.lamp-tanker": { "name": "Lamp Tanker", "art": "art/prize-lamp-tanker.svg" },
+    "prize.last-ferry": { "name": "Last Ferry", "art": "art/prize-last-ferry.svg" },
+    "prize.royal-archive": { "name": "Royal Archive", "art": "art/prize-royal-archive.svg" },
+    "prize.choir-bell": { "name": "Choir Bell", "art": "art/prize-choir-bell.svg" },
+
+    "trick.fog-bank": { "name": "Fog bank", "art": "art/trick-fog-bank.svg" },
+    "trick.boarding-hooks": { "name": "Boarding hooks", "art": "art/trick-boarding-hooks.svg" },
+    "trick.false-flare": { "name": "False flare", "art": "art/trick-false-flare.svg" },
+
+    "resource.coin": { "name": "coin", "art": "art/resource-coin.svg" },
+    "resource.oil": { "name": "oil", "art": "art/resource-oil.svg" },
+    "resource.pearl": { "name": "pearl", "plural": "pearls", "art": "art/resource-pearl.svg" },
+    "resource.crew": { "name": "crew", "art": "art/resource-crew.svg" },
+    "resource.renown": { "name": "renown", "art": "art/resource-renown.svg" },
+    "resource.sway": { "name": "sway", "art": "art/resource-sway.svg" },
+    "resource.cannon": { "name": "cannon", "art": "art/resource-cannon.svg" },
+    "resource.trick": { "name": "trick card", "plural": "trick cards", "art": "art/resource-trick.svg" },
+    "resource.beast": { "name": "leviathan", "plural": "leviathans", "art": "art/resource-beast.svg" },
+    "resource.draw": { "name": "extra card", "plural": "extra cards", "art": "art/resource-draw.svg" },
+
+    "faction.lamp": { "name": "Lampwrights", "art": "art/faction-lamp.svg" },
+    "faction.toll": { "name": "Tollmen", "art": "art/faction-toll.svg" },
+    "faction.choir": { "name": "Drowned Choir", "art": "art/faction-choir.svg" },
+    "faction.sea": { "name": "Open sea", "art": "art/faction-sea.svg" },
+
+    "table.back": { "name": "Card back", "art": "art/table-back.svg" },
+    "table.mat": { "name": "Table mat" }
+  }
+}

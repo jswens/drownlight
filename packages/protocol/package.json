@@ -1,0 +1,17 @@
+{
+  "name": "@drownlight/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@drownlight/engine": "*",
+    "@drownlight/content": "*",
+    "zod": "^4.6.0"
+  }
+}

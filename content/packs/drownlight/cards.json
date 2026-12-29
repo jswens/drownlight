@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/cards.schema.json",
+  "deckhand": { "flags": ["sea"], "reveal": { "sway": 1 } },
+  "cutlass": { "flags": ["sea"], "reveal": { "cannon": 1 } },
+  "clerk": { "flags": ["toll"], "gain": { "coin": 1 }, "reveal": { "sway": 1 } },
+  "lamp-tender": { "flags": ["lamp"], "reveal": { "sway": 2 } },
+  "bell-ringer": { "flags": ["choir"], "reveal": { "sway": 1 } },
+  "harbour-pass": { "flags": ["lamp", "toll", "choir"] },
+  "bosun": { "flags": ["sea", "lamp"], "gain": { "crew": 1 }, "reveal": { "cannon": 1 } },
+
+  "storm-pilot": { "cost": 3, "copies": 2, "flags": ["sea"], "gain": { "crew": 1 }, "reveal": { "sway": 1, "cannon": 1 } },
+  "pearl-diver": { "cost": 2, "copies": 3, "flags": ["sea", "choir"], "gain": { "pearl": 1 }, "reveal": { "sway": 1 } },
+  "toll-captain": { "cost": 4, "copies": 2, "flags": ["toll", "sea"], "gain": { "coin": 2 }, "reveal": { "sway": 2 } },
+  "mirror-keeper": { "cost": 3, "copies": 3, "flags": ["lamp"], "gain": { "draw": 1 }, "reveal": { "sway": 2 } },
+  "choir-master": { "cost": 4, "copies": 2, "flags": ["choir"], "gain": { "trick": 1 }, "reveal": { "cannon": 2 } },
+  "grey-corsair": { "cost": 5, "copies": 2, "flags": ["sea"], "gain": { "crew": 1 }, "reveal": { "cannon": 3 } },
+  "night-signal": { "cost": 2, "copies": 3, "flags": ["lamp", "choir"], "gain": { "draw": 1 }, "reveal": { "cannon": 1 } },
+
+  "siren-song": { "cost": 3, "copies": 2, "flags": ["choir", "sea"], "reveal": { "sway": 2 }, "homebrew": true, "manual": true }
+}

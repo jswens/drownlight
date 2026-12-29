@@ -1,0 +1,8 @@
+{
+  "$schema": "../../schema/prizes.schema.json",
+  "gilded-barge": { "places": [{ "renown": 1, "coin": 3 }, { "coin": 2, "oil": 1 }, { "coin": 1 }] },
+  "lamp-tanker": { "places": [{ "renown": 1, "oil": 4 }, { "oil": 2 }, { "oil": 1 }] },
+  "last-ferry": { "places": [{ "renown": 2, "pearl": 1 }, { "pearl": 1, "coin": 1 }, { "crew": 1 }] },
+  "royal-archive": { "places": [{ "renown": 1, "trick": 2 }, { "trick": 1, "coin": 1 }, { "oil": 1 }] },
+  "choir-bell": { "places": [{ "renown": 2 }, { "oil": 2, "coin": 1 }, { "coin": 1 }] }
+}
