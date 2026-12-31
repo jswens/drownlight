@@ -22,7 +22,8 @@
   gap: 14px;
   box-shadow: 0 3px 9px #0008;
 }
-.panel a {
+.panel a,
+.page .link {
   color: #fff;
 }
 .player-row {

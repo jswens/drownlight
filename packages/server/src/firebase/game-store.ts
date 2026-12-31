@@ -1,6 +1,6 @@
 import type { GameState, Move } from '@drownlight/engine';
-import type { Firestore, Transaction } from 'firebase-admin/firestore';
-import type { GameStore, MoveRecord, NewMove, StoredGame } from '../games/store.ts';
+import { FieldPath, type Firestore, type Transaction } from 'firebase-admin/firestore';
+import type { GameStore, ListedGame, ListPosition, MoveRecord, NewMove, StoredGame } from '../games/store.ts';
 
 const now = () => new Date().toISOString();
 /** Keeps moves in order when they are listed by name. */
@@ -46,7 +46,7 @@ export class FirestoreGameStore implements GameStore {
     });
   }
 
-  async get(id: string): Promise<StoredGame | null> {
+  async get(id: string): Promise<(StoredGame & ListedGame) | null> {
     // Ids come from web addresses. One with a slash in it would name some other record.
     if (!/^[\w-]+$/.test(id)) return null;
     const data = (await this.#game(id).get()).data();
@@ -60,7 +60,27 @@ export class FirestoreGameStore implements GameStore {
       seats: json('seats'),
       state: json('state'),
       seq: data.seq as number,
+      createdAt: data.createdAt as string,
+      updatedAt: data.updatedAt as string,
     };
+  }
+
+  async list(limit: number, after?: ListPosition): Promise<ListedGame[]> {
+    const latest = this.#db
+      .collection('games')
+      .orderBy('updatedAt', 'desc')
+      .orderBy(FieldPath.documentId(), 'desc')
+      .select('theme', 'seats', 'state', 'seq', 'createdAt', 'updatedAt');
+    const { docs } = await (after ? latest.startAfter(after.updatedAt, after.id) : latest).limit(limit).get();
+    return docs.map((doc) => ({
+      id: doc.id,
+      theme: doc.get('theme') as string,
+      seats: JSON.parse(doc.get('seats') as string),
+      state: JSON.parse(doc.get('state') as string),
+      seq: doc.get('seq') as number,
+      createdAt: doc.get('createdAt') as string,
+      updatedAt: doc.get('updatedAt') as string,
+    }));
   }
 
   async append(id: string, after: number, moves: readonly NewMove[], state: GameState): Promise<boolean> {

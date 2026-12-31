@@ -1,0 +1,57 @@
+/* The host's window: a list of games, and one game to look at. */
+.host h1 {
+  font-size: 32px;
+}
+.host-games {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.host-games a {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border-radius: 6px;
+  background: #ffffff14;
+  text-decoration: none;
+}
+.host-games a:hover {
+  background: #ffffff26;
+}
+.host-turn {
+  color: var(--sand);
+}
+.host-board {
+  min-height: 440px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}
+.host-board button {
+  cursor: default;
+}
+.host-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+.host-cards .card {
+  height: 132px;
+  font-size: 12.5px;
+}
+.host .boat {
+  width: 1.2em;
+  height: 1.1em;
+}
+.host-board .card-space .boat {
+  width: 31px;
+  height: 28px;
+}
+@media (min-width: 900px) {
+  .host {
+    max-width: 720px;
+  }
+}

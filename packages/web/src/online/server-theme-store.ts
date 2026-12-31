@@ -4,7 +4,7 @@ import { forget, recall, remember } from '../storage.ts';
 import type { ThemeStore } from '../theme-store.ts';
 import { api, RequestFailed } from './api.ts';
 
-const HOST_KEY = 'host-key';
+export const HOST_KEY = 'host-key';
 export const savedHostKey = (): string => recall<string>(HOST_KEY) ?? '';
 export const saveHostKey = (key: string): void => remember(HOST_KEY, key);
 

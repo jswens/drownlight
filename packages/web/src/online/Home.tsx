@@ -208,6 +208,11 @@ export function Home() {
         </a>
       </section>
       {info && !created && <NewGame info={info} onCreated={setCreated} />}
+      <p>
+        <a className="link" href="/host">
+          For the host: see every game
+        </a>
+      </p>
     </main>
   );
 }

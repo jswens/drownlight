@@ -1,4 +1,13 @@
-import { CREATE_GAME, SUBMIT_MOVE, type ApiError, type GameOpened, type ServerInfo } from '@drownlight/protocol';
+import {
+  CREATE_GAME,
+  SUBMIT_MOVE,
+  type ApiError,
+  type GameList,
+  type GameOpened,
+  type GameWatched,
+  type HiddenCards,
+  type ServerInfo,
+} from '@drownlight/protocol';
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { secureHeaders } from 'hono/secure-headers';
@@ -48,9 +57,9 @@ export function createApp({
 }: AppOptions): Hono {
   const app = new Hono();
   const digest = (s: string) => createHash('sha256').update(s).digest();
+  const isHost = (c: Context) => timingSafeEqual(digest(tokenOf(c)), digest(hostKey));
   const requireHost = (c: Context) => {
-    if (!timingSafeEqual(digest(tokenOf(c)), digest(hostKey)))
-      throw new AppError('unauthorized', 'That host key is not right.');
+    if (!isHost(c)) throw new AppError('unauthorized', 'That host key is not right.');
   };
 
   app.use(secureHeaders({ referrerPolicy: 'no-referrer' }));
@@ -79,6 +88,22 @@ export function createApp({
     requireHost(c);
     return c.json(await games.create(await readBody(c, CREATE_GAME)), 201);
   });
+  app.get('/api/games', async (c) => {
+    requireHost(c);
+    return c.json<GameList>(await games.list(c.req.query('after')));
+  });
+  app.get('/api/games/:id/watch', async (c) => {
+    requireHost(c);
+    return c.json<GameWatched>({ ...(await games.watch(c.req.param('id'))), live: live ? 'stream' : 'firestore' });
+  });
+  app.get('/api/games/:id/hidden', async (c) => {
+    requireHost(c);
+    return c.json<HiddenCards>(await games.hiddenCards(c.req.param('id')));
+  });
+  app.get('/api/games/:id/backup', async (c) => {
+    requireHost(c);
+    return c.json(await games.backup(c.req.param('id')));
+  });
   app.get('/api/games/:id', async (c) =>
     c.json<GameOpened>({
       ...(await games.open(c.req.param('id'), tokenOf(c))),
@@ -97,7 +122,7 @@ export function createApp({
   app.get('/api/games/:id/live', async (c) => {
     if (!live) throw new AppError('notFound', 'This server sends live updates another way.');
     const id = c.req.param('id');
-    const seq = await games.check(id, tokenOf(c));
+    const seq = isHost(c) ? await games.seq(id) : await games.check(id, tokenOf(c));
     c.header('x-accel-buffering', 'no');
     return streamSSE(c, async (stream) => {
       const send = (n: number) => void stream.writeSSE({ event: 'seq', data: String(n) });
