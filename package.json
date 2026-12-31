@@ -13,6 +13,8 @@
     "dev": "concurrently -k -n server,web \"npm run dev -w @drownlight/server\" \"npm run dev -w @drownlight/web\"",
     "build": "npm run build -w @drownlight/web",
     "build:demo": "npm run build:demo -w @drownlight/web",
+    "build:firebase": "npm run build && node scripts/build-firebase.ts",
+    "deploy:firebase": "npm run build:firebase && npx -y firebase-tools@16.0.1 deploy",
     "start": "npm run build && npm run serve",
     "serve": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env packages/server/src/main.ts",
     "typecheck": "npm run typecheck --workspaces",
@@ -20,11 +22,13 @@
     "validate": "node scripts/validate-content.ts",
     "simulate": "node scripts/simulate.ts",
     "test": "node --test \"packages/*/test/**/*.test.ts\"",
+    "test:firebase": "npx -y firebase-tools@16.0.1 --project demo-drownlight emulators:exec --only firestore,storage \"node --test packages/server/test/firebase.emulator.ts\"",
     "check": "npm run typecheck && npm run validate && npm test"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "concurrently": "^9.0.0",
+    "esbuild": "^0.28.2",
     "prettier": "^3.6.0",
     "typescript": "^7.1.0"
   }

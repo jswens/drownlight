@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The number of moves in one game, for someone who knows its id. It tells their screen to ask the server for more.
+    match /live/{game} {
+      allow get: if true;
+    }
+    // Everything else holds hidden cards or keys, and only the server may touch it. Rules don't apply to the server.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

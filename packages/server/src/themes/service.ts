@@ -1,9 +1,10 @@
 import { Theme, THEME_KEY, THEME_OVERRIDE, type ThemeOverrides } from '@drownlight/content';
-import { listThemes, loadOverrides, loadThemeItems } from '@drownlight/content/node';
+import { listThemes, loadThemeItems } from '@drownlight/content/node';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppError } from '../errors.ts';
+import type { ThemeEdits } from './edits.ts';
 
 /** Picture types by their first bytes. SVG is left out on purpose: an uploaded one could carry scripts. */
 const SIGNATURES: [ext: string, matches: (b: Uint8Array) => boolean][] = [
@@ -19,12 +20,17 @@ const SIGNATURES: [ext: string, matches: (b: Uint8Array) => boolean][] = [
 const artFile = (override: ThemeOverrides[string] | undefined) =>
   typeof override?.art === 'string' ? override.art : override?.art?.file;
 
-/** Reads themes and saves changes made in the app to the same folder, as plain files you can also edit by hand. */
+/** The names `addPicture` gives. */
+const UPLOAD = /^uploads\/[0-9a-f]{24}\.(png|jpg|gif|webp)$/;
+
+/** Reads themes, and checks changes made in the app before they are saved. */
 export class ThemeService {
   readonly #contentDir: string;
+  readonly #edits: ThemeEdits;
 
-  constructor(contentDir: string) {
+  constructor(contentDir: string, edits: ThemeEdits) {
     this.#contentDir = contentDir;
+    this.#edits = edits;
   }
 
   #dir(id: string): string {
@@ -32,45 +38,48 @@ export class ThemeService {
     return join(this.#contentDir, 'themes', id);
   }
 
-  load(id: string): Theme {
+  async load(id: string): Promise<Theme> {
+    return new Theme(loadThemeItems(this.#contentDir, id), await this.overrides(id), (file) => file);
+  }
+
+  async overrides(id: string): Promise<ThemeOverrides> {
     this.#dir(id);
-    return new Theme(loadThemeItems(this.#contentDir, id), loadOverrides(this.#contentDir, id), (file) => file);
+    return this.#edits.overrides(id);
+  }
+
+  /** Where an uploaded picture is, if it isn't among this server's own files. */
+  pictureUrl(id: string, file: string): string | null {
+    return UPLOAD.test(file) ? this.#edits.pictureUrl(id, file) : null;
   }
 
   /** Saves one item's changes. An empty change goes back to the original. Pictures no longer used are removed. */
-  setOverride(id: string, key: string, change: unknown): ThemeOverrides {
+  async setOverride(id: string, key: string, change: unknown): Promise<ThemeOverrides> {
     const dir = this.#dir(id);
     const override = THEME_OVERRIDE.safeParse(change);
     if (!THEME_KEY.safeParse(key).success || !override.success)
       throw new AppError('badRequest', 'That is not a valid name or picture.');
     const file = artFile(override.data);
-    if (file && !existsSync(join(dir, file))) throw new AppError('badRequest', 'That picture was not uploaded.');
+    if (file && !existsSync(join(dir, file)) && !(await this.#edits.hasPicture(id, file)))
+      throw new AppError('badRequest', 'That picture was not uploaded.');
 
-    const overrides = loadOverrides(this.#contentDir, id);
-    const previous = artFile(overrides[key]);
-    if (Object.keys(override.data).length) overrides[key] = override.data;
-    else delete overrides[key];
-    this.#save(dir, overrides);
+    let previous: string | undefined;
+    const overrides = await this.#edits.update(id, (current) => {
+      previous = artFile(current[key]);
+      const { [key]: _, ...others } = current;
+      return Object.keys(override.data).length ? { ...others, [key]: override.data } : others;
+    });
     if (previous?.startsWith('uploads/') && !Object.values(overrides).some((o) => artFile(o) === previous))
-      rmSync(join(dir, previous), { force: true });
+      await this.#edits.removePicture(id, previous);
     return overrides;
   }
 
   /** Stores a picture under a name made from its content, and returns its path inside the theme. */
-  addPicture(id: string, bytes: Uint8Array): string {
-    const dir = this.#dir(id);
+  async addPicture(id: string, bytes: Uint8Array): Promise<string> {
+    this.#dir(id);
     const ext = SIGNATURES.find(([, matches]) => matches(bytes))?.[0];
     if (!ext) throw new AppError('badRequest', 'Use a JPG, PNG, WebP or GIF picture.');
     const file = `uploads/${createHash('sha256').update(bytes).digest('hex').slice(0, 24)}.${ext}`;
-    mkdirSync(join(dir, 'uploads'), { recursive: true });
-    writeFileSync(join(dir, file), bytes);
+    await this.#edits.addPicture(id, file, bytes);
     return file;
-  }
-
-  /** Written to a temporary file first, so a crash can't leave half a file behind. */
-  #save(dir: string, overrides: ThemeOverrides): void {
-    const path = join(dir, 'overrides.json');
-    writeFileSync(`${path}.tmp`, `${JSON.stringify(overrides, null, 2)}\n`);
-    renameSync(`${path}.tmp`, path);
   }
 }

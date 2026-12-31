@@ -1,4 +1,4 @@
-import { CREATE_GAME, SUBMIT_MOVE, type ApiError, type ServerInfo } from '@drownlight/protocol';
+import { CREATE_GAME, SUBMIT_MOVE, type ApiError, type GameOpened, type ServerInfo } from '@drownlight/protocol';
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { secureHeaders } from 'hono/secure-headers';
@@ -17,7 +17,8 @@ const MAX_PICTURE = 8 * 1024 * 1024;
 export interface AppOptions {
   games: GameService;
   themes: ThemeService;
-  live: LiveUpdates;
+  /** Null if open screens hear about changes from Firestore instead. */
+  live: LiveUpdates | null;
   hostKey: string;
   contentDir: string;
   webDir: string;
@@ -53,6 +54,10 @@ export function createApp({
   };
 
   app.use(secureHeaders({ referrerPolicy: 'no-referrer' }));
+  app.use('/api/*', async (c, next) => {
+    await next();
+    c.header('cache-control', 'no-store');
+  });
   app.use(
     '/api/*',
     bodyLimit({
@@ -72,21 +77,27 @@ export function createApp({
 
   app.post('/api/games', async (c) => {
     requireHost(c);
-    return c.json(games.create(await readBody(c, CREATE_GAME)), 201);
+    return c.json(await games.create(await readBody(c, CREATE_GAME)), 201);
   });
-  app.get('/api/games/:id', (c) => c.json(games.open(c.req.param('id'), tokenOf(c))));
-  app.get('/api/games/:id/view', (c) => c.json(games.snapshot(c.req.param('id'), tokenOf(c))));
+  app.get('/api/games/:id', async (c) =>
+    c.json<GameOpened>({
+      ...(await games.open(c.req.param('id'), tokenOf(c))),
+      live: live ? 'stream' : 'firestore',
+    }),
+  );
+  app.get('/api/games/:id/view', async (c) => c.json(await games.snapshot(c.req.param('id'), tokenOf(c))));
   app.post('/api/games/:id/moves', async (c) => {
     const { seq, move } = await readBody(c, SUBMIT_MOVE);
-    return c.json(games.submit(c.req.param('id'), tokenOf(c), seq, move));
+    return c.json(await games.submit(c.req.param('id'), tokenOf(c), seq, move));
   });
-  app.get('/api/games/:id/history', (c) => {
+  app.get('/api/games/:id/history', async (c) => {
     requireHost(c);
-    return c.json(games.history(c.req.param('id')));
+    return c.json(await games.history(c.req.param('id')));
   });
-  app.get('/api/games/:id/live', (c) => {
+  app.get('/api/games/:id/live', async (c) => {
+    if (!live) throw new AppError('notFound', 'This server sends live updates another way.');
     const id = c.req.param('id');
-    const seq = games.check(id, tokenOf(c));
+    const seq = await games.check(id, tokenOf(c));
     c.header('x-accel-buffering', 'no');
     return streamSSE(c, async (stream) => {
       const send = (n: number) => void stream.writeSSE({ event: 'seq', data: String(n) });
@@ -102,16 +113,28 @@ export function createApp({
 
   app.put('/api/themes/:id/items/:key', async (c) => {
     requireHost(c);
-    return c.json(themes.setOverride(c.req.param('id'), c.req.param('key'), await c.req.json().catch(() => null)));
+    return c.json(
+      await themes.setOverride(c.req.param('id'), c.req.param('key'), await c.req.json().catch(() => null)),
+    );
   });
   app.post('/api/themes/:id/pictures', async (c) => {
     requireHost(c);
-    return c.json({ file: themes.addPicture(c.req.param('id'), new Uint8Array(await c.req.arrayBuffer())) }, 201);
+    return c.json({ file: await themes.addPicture(c.req.param('id'), new Uint8Array(await c.req.arrayBuffer())) }, 201);
   });
   app.all('/api/*', () => {
     throw new AppError('notFound', 'There is no such address.');
   });
 
+  app.get('/content/themes/:id/overrides.json', async (c) => {
+    c.header('cache-control', 'no-cache');
+    return c.json(await themes.overrides(c.req.param('id')));
+  });
+  app.get('/content/themes/:id/uploads/:file', async (c, next) => {
+    const url = themes.pictureUrl(c.req.param('id'), `uploads/${c.req.param('file')}`);
+    if (!url) return next();
+    c.header('cache-control', 'public, max-age=31536000, immutable');
+    return c.redirect(url);
+  });
   app.get(
     '/content/themes/*',
     (c) =>

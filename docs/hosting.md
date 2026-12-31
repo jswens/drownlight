@@ -1,6 +1,44 @@
 # Hosting
 
-The server is one Node.js process and one folder of data. It needs Node 22.18 or newer and nothing else.
+Drownlight runs on Firebase, or as one Node.js process with one folder of data on a computer of yours. Both need Node 22.18 or newer to build.
+
+## On Firebase
+
+The game is always reachable and there is no computer to look after. It uses Firebase Hosting, one Cloud Function, Firestore and Cloud Storage. Play among friends should stay inside [the free allowances](https://firebase.google.com/pricing), but the project must be on the Blaze plan, which needs a card and charges for anything above them.
+
+**Set up the project, once**
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project for Drownlight alone and move it to the Blaze plan. Set a budget alert.
+2. Under **Firestore Database**, create the default database in Native mode, in `us-central1`.
+3. Under **Storage**, create the default bucket, in `us-central1`. The free allowance covers only a few US regions.
+4. Under **Project settings**, add a **Web app**. No code needs copying. Without it, a friend's move only shows up after you switch away and back.
+
+**Put the game online**
+
+```sh
+npm ci
+npx firebase-tools@16.0.1 login
+npx firebase-tools@16.0.1 functions:secrets:set HOST_KEY --project <project id>
+npm run deploy:firebase -- --project <project id>
+```
+
+Choose a long, random host key: it creates games and shows every card. The first deploy may ask to turn on some Google services and how long to keep old builds. The game is then at `https://<project id>.web.app`.
+
+**Deploy by itself after each change**
+
+`.github/workflows/check.yml` can deploy `main` once its tests pass. Do the first deploy by hand. Then, in the repository's settings under **Secrets and variables → Actions**:
+
+- Add a variable `FIREBASE_PROJECT` with the project id. Nothing is deployed without it.
+- Add a secret `FIREBASE_SERVICE_ACCOUNT` with the JSON key of a Google Cloud service account that may deploy: Firebase Admin, Cloud Functions Admin, Cloud Run Admin, Secret Manager Admin and Service Account User. If a deploy is refused, the error names the role that is missing.
+- For turn alerts, add the settings below as secrets of the same names.
+
+**Good to know**
+
+- For turn alerts when deploying by hand, put the settings in `firebase/.env`, which is kept out of git. `PUBLIC_URL` is only needed with a domain of your own.
+- Names and pictures changed in the app are kept in Firebase. `overrides.json` and `uploads/` on your computer are not deployed.
+- The first visit after a quiet spell is slower, because the function has to start.
+- Games are not backed up by themselves. `GET /api/games/:id/history` with the host key returns one whole game.
+- `npm run test:firebase` tests all this on your computer, without a project. It needs Java 25 or newer.
 
 ## On your own computer
 
@@ -60,7 +98,7 @@ Block port 3000 in the firewall, so players can only come in over HTTPS.
 
 ## Settings
 
-Set these in `.env` or as environment variables.
+On a computer of yours, set these in `.env` or as environment variables.
 
 | Setting                                  | What it does                          | If you leave it out               |
 | ---------------------------------------- | ------------------------------------- | --------------------------------- |
@@ -95,11 +133,13 @@ Open the game over HTTPS in Chrome on Android and choose **Install app** or **Ad
 
 ## Backing up
 
-Stop the server first, then copy `data/`. While it runs, recent moves can be in the extra files beside `games.db`, so copying that one file isn't enough.
+On a computer of yours: stop the server first, then copy `data/`. While it runs, recent moves can be in the extra files beside `games.db`, so copying that one file isn't enough.
 
 Changes made in the app under **Names and art** are saved in `content/themes/<theme>/overrides.json` and `uploads/`. Commit them to git, or back them up with the data.
 
 ## Updating
+
+On a computer of yours:
 
 ```sh
 git pull
@@ -114,7 +154,7 @@ Then restart. Database changes are applied by themselves. Games in progress carr
 | What you see                                    | What to do                                                                                    |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | "Open the game with your own private link"      | This device doesn't have that player's key. Open the private link again                       |
-| "That host key is not right"                    | Use the key the server prints when it starts                                                  |
+| "That host key is not right"                    | Use the key the server prints when it starts, or on Firebase the one you chose                |
 | "The web app has not been built yet"            | Run `npm run build`                                                                           |
 | The server stops at once and lists problems     | A file in `content/` has a mistake. The message says which                                    |
 | Moves only appear after switching away and back | The tunnel or proxy is blocking live updates. See Cloudflare Tunnel above                     |

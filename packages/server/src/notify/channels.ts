@@ -26,7 +26,7 @@ export const slack = (webhookUrl: string): Channel => ({
   send: (text) => post(webhookUrl, { text }),
 });
 
-export function channelsFrom(config: Config): Channel[] {
+export function channelsFrom(config: Pick<Config, 'telegram' | 'slackWebhook'>): Channel[] {
   return [
     ...(config.telegram ? [telegram(config.telegram.token, config.telegram.chatId)] : []),
     ...(config.slackWebhook ? [slack(config.slackWebhook)] : []),

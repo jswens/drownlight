@@ -9,7 +9,7 @@
         │                 │
  packages/server      packages/web          both also use packages/bots
  owns every game      draws it, one folder per display mode
- SQLite, move log     sends moves, never decides anything
+ stores, move log     sends moves, never decides anything
         ▲                 │
         └── packages/protocol ──┘
 ```
@@ -43,9 +43,28 @@ Packages only depend on ones above them in this drawing. `packages/engine/test/b
 3. `GameService` runs the engine, appends to the log, lets bots answer, then tells open screens and the turn alerts.
 4. Screens fetch their own view.
 
+How a screen hears about a move depends on where the server runs. The server says which way when a game is opened.
+
 ## The database
 
 `data/games.db` is SQLite with two tables. `games` has the setup, the rules copy, the seats and the latest state as JSON. `moves` has one row per move and is never edited. Links are stored only as hashes. `GET /api/games/:id/history` with the host key returns a whole game for debugging or replays. [api.md](api.md) lists every request.
+
+## On Firebase
+
+`server/src/server.ts` puts the parts together for one computer with a disk. `server/src/firebase/app.ts` does it for Firebase, where nothing in memory or on disk outlasts a request. The rules, services and web API are the same code, and `server/test/suite.ts` runs the same tests on both.
+
+| Part                    | One computer                      | Firebase                                               |
+| ----------------------- | --------------------------------- | ------------------------------------------------------ |
+| Games and move log      | SQLite, `games/sqlite-store.ts`   | Firestore, `firebase/game-store.ts`                    |
+| Changed names           | `overrides.json` beside the theme | Firestore, `firebase/theme-edits.ts`                   |
+| Added pictures          | `uploads/` beside the theme       | Cloud Storage. The server sends browsers there         |
+| Telling open screens    | A stream from the server          | Screens watch `live/<game>`, which holds only a number |
+| Who was alerted last    | Memory                            | Firestore, `alerts/<game>`                             |
+| The web app and its art | The server sends the files        | Firebase Hosting sends them                            |
+
+`firebase/*.rules` lets browsers read `live/<game>` and added pictures, and nothing else. Hidden cards depend on that, so `firebase.emulator.ts` tests it.
+
+Firestore has no migrations. Give a new field a default when it is read, because old games won't have it.
 
 ## How to add…
 
@@ -57,10 +76,10 @@ Packages only depend on ones above them in this drawing. `packages/engine/test/b
 | A new move                                       | One file in `engine/src/moves/`, listed in `moves/index.ts`, plus its shape in `protocol`                                |
 | A display mode                                   | One folder in `web/src/ui/modes/`, listed in `modes/index.ts`                                                            |
 | Another alert channel                            | One function in `server/src/notify/channels.ts`                                                                          |
-| Another database                                 | A class that implements `GameStore` (`server/src/games/store.ts`)                                                        |
+| Another database                                 | A class that implements `GameStore` (`server/src/games/store.ts`). Run `server/test/suite.ts` against it                 |
 
 ## Known limits
 
 - There are no accounts. A private link is the key to a seat, so treat it like a password.
-- One server process at a time. SQLite and the live updates both assume it.
+- One server process at a time, except on Firebase. SQLite and the live stream both assume it.
 - Turn alerts go to one group chat per server, not one per game.

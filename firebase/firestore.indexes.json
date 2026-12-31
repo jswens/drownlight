@@ -1,0 +1,11 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "games", "fieldPath": "pack", "indexes": [] },
+    { "collectionGroup": "games", "fieldPath": "setup", "indexes": [] },
+    { "collectionGroup": "games", "fieldPath": "seats", "indexes": [] },
+    { "collectionGroup": "games", "fieldPath": "state", "indexes": [] },
+    { "collectionGroup": "moves", "fieldPath": "move", "indexes": [] },
+    { "collectionGroup": "themes", "fieldPath": "overrides", "indexes": [] }
+  ]
+}

@@ -34,7 +34,8 @@ To try it alone, choose **Play now** on the first page. To let friends join from
 
 - [How to play](docs/how-to-play.md): the rules of the game
 - [Changing the rules](docs/homebrew.md): new cards, options and whole variants
-- [Hosting](docs/hosting.md): your own PC or a VPS, turn alerts, backups and fixes
+- [Hosting](docs/hosting.md): Firebase, your own PC or a VPS, turn alerts, backups and fixes
+- [To do](docs/todo.md): what is planned next
 - [Architecture](docs/architecture.md): how the code fits together and where to add things
 - [Server API](docs/api.md): requests, moves and errors
 - [CLAUDE.md](CLAUDE.md): ground rules for coding agents
@@ -48,6 +49,8 @@ To try it alone, choose **Play now** on the first page. To let friends join from
 | `npm run check`                             | Types, content and tests. Run it before you commit      |
 | `npm run validate`                          | Checks the content files and says where a mistake is    |
 | `npm run simulate -- 500 beast-prize=first` | Plays 500 bot games to show what a rule change does     |
+| `npm run test:firebase`                     | Tests the server against Firebase's emulator            |
+| `npm run deploy:firebase`                   | Builds everything and puts it on Firebase               |
 | `npm run build:demo`                        | A version without a server, for one person against bots |
 
 ## Status
@@ -58,6 +61,7 @@ Not tried yet:
 
 - Telegram and Slack alerts against the real services
 - Running the server on Windows
+- Running on Firebase itself, as opposed to its emulator
 - Playing on real phones, as opposed to phone-sized browser windows
 
 Not built yet: accounts, a card builder in the app, and alerts per game rather than per server.

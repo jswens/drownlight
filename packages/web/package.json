@@ -10,10 +10,11 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@drownlight/engine": "*",
-    "@drownlight/content": "*",
     "@drownlight/bots": "*",
+    "@drownlight/content": "*",
+    "@drownlight/engine": "*",
     "@drownlight/protocol": "*",
+    "firebase": "^13.5.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
