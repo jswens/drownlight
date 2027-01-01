@@ -11,24 +11,26 @@ The game is always reachable and there is no computer to look after. It uses Fir
 1. In the [Firebase console](https://console.firebase.google.com), create a project for Drownlight alone and move it to the Blaze plan. Set a budget alert.
 2. Under **Firestore Database**, create the default database in Native mode, in `us-central1`.
 3. Under **Storage**, create the default bucket, in `us-central1`. The free allowance covers only a few US regions.
-4. Under **Project settings**, add a **Web app**. No code needs copying. Without it, a friend's move only shows up after you switch away and back.
+4. Under **Project settings**, add a **Web app**. The `firebaseConfig` it shows doesn't need copying, because Firebase Hosting hands it to the app. Without a web app, a friend's move only shows up after you switch away and back.
 
 **Put the game online**
 
 ```sh
 npm ci
 npx firebase-tools@16.0.1 login
-npx firebase-tools@16.0.1 functions:secrets:set HOST_KEY --project <project id>
-npm run deploy:firebase -- --project <project id>
+npx firebase-tools@16.0.1 functions:secrets:set HOST_KEY
+npm run deploy:firebase
 ```
 
-Choose a long, random host key: it creates games and shows every card. The first deploy may ask to turn on some Google services and how long to keep old builds. The game is then at `https://<project id>.web.app`.
+Choose a long, random host key: it creates games and shows every card. The first deploy may ask to turn on some Google services and how long to keep old builds. The game is then at https://drownlight.web.app.
+
+These commands use the project `drownlight`, which is named in `.firebaserc`. Change it there to use another.
 
 **Deploy by itself after each change**
 
 `.github/workflows/check.yml` can deploy `main` once its tests pass. Do the first deploy by hand. Then, in the repository's settings under **Secrets and variables → Actions**:
 
-- Add a variable `FIREBASE_PROJECT` with the project id. Nothing is deployed without it.
+- Add a variable `FIREBASE_PROJECT` with the project id, `drownlight`. Nothing is deployed without it.
 - Add a secret `FIREBASE_SERVICE_ACCOUNT` with the JSON key of a Google Cloud service account that may deploy: Firebase Admin, Cloud Functions Admin, Cloud Run Admin, Secret Manager Admin and Service Account User. If a deploy is refused, the error names the role that is missing.
 - For turn alerts, add the settings below as secrets of the same names.
 
