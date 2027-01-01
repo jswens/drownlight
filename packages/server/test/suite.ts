@@ -1,4 +1,4 @@
-import type { ThemeOverrides } from '@drownlight/content';
+import type { PackEdits, ThemeOverrides } from '@drownlight/content';
 import type {
   GameCreated,
   GameList,
@@ -7,6 +7,9 @@ import type {
   GameSummary,
   GameWatched,
   HiddenCards,
+  PackRules,
+  RulesChanged,
+  ServerInfo,
   SubmitMove,
 } from '@drownlight/protocol';
 import { replay, type Move } from '@drownlight/engine';
@@ -24,6 +27,10 @@ export interface Setup {
   live: GameOpened['live'];
   /** What is stored about the theme `drownlight`. */
   overrides(): Promise<ThemeOverrides>;
+  /** What is stored about the pack `drownlight`. */
+  packEdits(): Promise<PackEdits>;
+  /** Stores changes unchecked, as if the files had changed since they were made. */
+  breakPackEdits(edits: PackEdits): Promise<void>;
   hasPicture(file: string): Promise<boolean>;
   cleanUp(): void | Promise<void>;
 }
@@ -228,6 +235,90 @@ export function testServer(setup: Setup): void {
       for (const path of ['', `/${id}/watch`, `/${id}/hidden`, `/${id}/backup`])
         assert.equal((await call('GET', `/api/games${path}`, tokens[0])).status, 401, path);
       assert.equal((await call('GET', '/api/games/nope/watch', HOST)).status, 404);
+    });
+  });
+
+  describe('rules changed in the app', () => {
+    const smuggler = { flags: ['toll'], gain: { coin: 1 }, cost: 3, copies: 2 };
+    const change = (body: object, key = HOST) =>
+      call<RulesChanged & { error: { problems?: string[] } }>('PATCH', '/api/packs/drownlight', key, {
+        theme: 'drownlight',
+        ...body,
+      });
+    const packNow = async () => (await call<ServerInfo>('GET', '/api/info')).data.packs[0]!;
+    const undo = async () => {
+      await change({
+        change: { cards: { smuggler: null }, settings: { winAt: 8 } },
+        names: { 'card.smuggler': { name: '', text: '' } },
+      });
+      assert.deepEqual([await setup.packEdits(), await setup.overrides()], [{}, {}]);
+    };
+
+    it('reach new games and leave games in progress alone', async () => {
+      const old = await newGame(['human', 'human']);
+      const { status, data } = await change({
+        change: { cards: { smuggler }, settings: { winAt: 12 } },
+        names: { 'card.smuggler': { name: 'Night smuggler', text: 'Hide.' }, 'card.bosun': { name: 'Bosun' } },
+      });
+      assert.equal(status, 200);
+      // A name that matches the original isn't kept.
+      assert.deepEqual(data.overrides, { 'card.smuggler': { name: 'Night smuggler', text: 'Hide.' } });
+      const fresh = await newGame(['human', 'human']);
+      const packOf = async ({ id, tokens }: typeof old) =>
+        (await call<GameOpened>('GET', `/api/games/${id}`, tokens[0])).data.pack;
+      assert.equal((await packOf(old)).cards.smuggler, undefined);
+      assert.equal((await packOf(old)).settings.winAt, 8);
+      assert.equal((await packOf(fresh)).cards.smuggler!.copies, 2);
+      assert.equal((await packOf(fresh)).settings.winAt, 12);
+      assert.deepEqual((await packNow()).themes, ['drownlight']);
+      await undo();
+    });
+
+    it('are refused as a whole if anything is wrong', async () => {
+      const { status, data } = await change({
+        change: { cards: { smuggler, bad: { flags: ['moon'] } }, settings: { winAt: 12 } },
+        names: { 'card.smuggler': { name: 'Smuggler' } },
+      });
+      assert.equal(status, 400);
+      assert.match(data.error.problems!.join(), /bad\.flags: "moon" is not a faction/);
+      assert.equal((await packNow()).pack.settings.winAt, 8);
+      assert.equal((await change({ change: { cards: { 'Bad id': smuggler } } })).status, 400);
+      assert.equal((await change({ change: { cards: { smuggler } }, theme: 'nope' })).status, 404);
+      const many = Object.fromEntries(Array.from({ length: 5000 }, (_, i) => [`card-${i}`, smuggler]));
+      assert.equal((await change({ change: { cards: many } })).status, 413);
+      assert.equal((await packNow()).pack.cards.smuggler, undefined);
+      assert.deepEqual(await setup.overrides(), {});
+    });
+
+    it('keep every change when several are made at once, and keep pictures', async () => {
+      const art = 'art/card-bosun.svg';
+      await call('PUT', '/api/themes/drownlight/items/card.clerk', HOST, { art });
+      await Promise.all([
+        change({ change: { cards: { smuggler } } }),
+        change({ change: { settings: { winAt: 12 } } }),
+        change({ names: { 'card.clerk': { name: 'Scribe' } } }),
+      ]);
+      const { edits } = (await call<PackRules>('GET', '/api/packs/drownlight', HOST)).data;
+      assert.deepEqual([Object.keys(edits.cards!), edits.settings], [['smuggler'], { winAt: 12 }]);
+      assert.deepEqual(await setup.overrides(), { 'card.clerk': { name: 'Scribe', art } });
+      await call('PUT', '/api/themes/drownlight/items/card.clerk', HOST, {});
+      await undo();
+    });
+
+    it('are set aside if they no longer fit the files, until the host puts them right', async () => {
+      const edits = { cards: { smuggler: { flags: ['moon'] } }, settings: { winAt: 12 } };
+      await setup.breakPackEdits(edits);
+      assert.equal((await packNow()).pack.settings.winAt, 8);
+      await newGame(['human', 'human']);
+      assert.deepEqual((await call<PackRules>('GET', '/api/packs/drownlight', HOST)).data.edits, edits);
+      await undo();
+    });
+
+    it('need the host key', async () => {
+      const { tokens } = await newGame(['human', 'human']);
+      assert.equal((await change({ change: { settings: { winAt: 1 } } }, tokens[0])).status, 401);
+      assert.equal((await call('GET', '/api/packs/drownlight', tokens[0])).status, 401);
+      assert.equal((await call('GET', '/api/packs/nope', HOST)).status, 404);
     });
   });
 

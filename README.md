@@ -64,4 +64,4 @@ Not tried yet:
 - Running on Firebase itself, as opposed to its emulator
 - Playing on real phones, as opposed to phone-sized browser windows
 
-Not built yet: accounts, a card builder in the app, and alerts per game rather than per server.
+Not built yet: accounts, and alerts per game rather than per server.

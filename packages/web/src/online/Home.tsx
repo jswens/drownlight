@@ -210,7 +210,7 @@ export function Home() {
       {info && !created && <NewGame info={info} onCreated={setCreated} />}
       <p>
         <a className="link" href="/host">
-          For the host: see every game
+          For the host: games, cards and rules
         </a>
       </p>
     </main>

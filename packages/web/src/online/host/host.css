@@ -55,3 +55,160 @@
     max-width: 720px;
   }
 }
+.host-nav {
+  display: flex;
+  gap: 8px;
+}
+.host-nav a {
+  flex: 1;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--felt);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.host-nav [aria-current] {
+  background: #fff;
+  color: var(--ink);
+}
+.host .wrap {
+  flex-wrap: wrap;
+}
+.host small {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.host-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 16px 10px;
+  align-items: start;
+}
+.host-items.spaces {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.host-items.prizes {
+  grid-template-columns: 1fr;
+}
+.host-items > button {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  text-align: center;
+}
+.host-items .card {
+  rotate: none;
+}
+.host-items .card-hand {
+  font-size: 16px;
+}
+.host-items .card-space {
+  width: 100%;
+  height: 110px;
+  font-size: 13px;
+}
+.host-items .card-prize {
+  width: 100%;
+  height: 96px;
+}
+.host .check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 600;
+}
+.host .check input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--mag);
+}
+.host .check span {
+  display: grid;
+  gap: 2px;
+}
+.host .picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.host .picks button {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.host .picks [aria-pressed='true'] {
+  background: var(--mag);
+  border-color: var(--mag);
+}
+.host .amount-rows {
+  display: grid;
+  gap: 7px;
+  justify-items: start;
+}
+.host .amount-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 46px;
+  gap: 7px;
+  width: 100%;
+}
+.host .amount-row .button {
+  padding: 0;
+}
+.host .amount-rows > .link {
+  min-height: 36px;
+}
+.host .field :disabled,
+.host .check :disabled {
+  opacity: 0.55;
+}
+.host .host-code {
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  padding: 10px;
+  background: #fff;
+  color: var(--ink);
+  font:
+    14px/1.45 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+.host summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.host details[open] > :not(summary) {
+  margin-top: 12px;
+}
+.host .error ul,
+.host-lines {
+  margin: 0;
+  padding-left: 18px;
+}
+.host-lines.note {
+  padding-left: 32px;
+}
+.host-lines li {
+  overflow-wrap: anywhere;
+}
+.host-save {
+  position: sticky;
+  bottom: 8px;
+  z-index: 5;
+  box-shadow: 0 0 0 2px var(--pink);
+}
+.host-import > summary {
+  font-size: 19px;
+}
+.host-import > * + * {
+  margin-top: 12px;
+}

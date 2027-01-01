@@ -1,6 +1,6 @@
 /** Checks every pack and theme, and refreshes the JSON schemas that give editors completion. Run after editing content. */
 import { FILES, THEME_FILE } from '@drownlight/content';
-import { checkTheme, listPacks, listThemes, loadPack } from '@drownlight/content/node';
+import { checkTheme, listPacks, listThemes, loadEditedPack, loadPack } from '@drownlight/content/node';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -21,6 +21,7 @@ const report = (name: string, run: () => string[]) => {
 
 for (const id of listPacks(contentDir)) {
   report(`pack ${id}`, () => (loadPack(contentDir, id), []));
+  report(`pack ${id} with changes made in the app`, () => (loadEditedPack(contentDir, id), []));
   if (listThemes(contentDir).includes(id))
     report(`theme ${id}`, () => checkTheme(contentDir, id, loadPack(contentDir, id)));
 }

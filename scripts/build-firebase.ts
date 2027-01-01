@@ -15,7 +15,9 @@ rmSync(out, { recursive: true, force: true });
 const content = join(root, 'content');
 /** Changes made in the app live in Firestore and Cloud Storage, so ones made on this computer stay here. */
 const deployed = (path: string) =>
-  !/^(schema|themes\/[^/]+\/(uploads|overrides\.json(\.tmp)?))$/.test(relative(content, path));
+  !/^(schema|packs\/[^/]+\/edits\.json(\.tmp)?|themes\/[^/]+\/(uploads|overrides\.json(\.tmp)?))$/.test(
+    relative(content, path),
+  );
 cpSync(webApp, join(out, 'public'), { recursive: true });
 for (const target of ['public/content', 'functions/content'])
   cpSync(content, join(out, target), { recursive: true, filter: deployed });

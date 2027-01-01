@@ -1,4 +1,5 @@
 import {
+  CHANGE_RULES,
   CREATE_GAME,
   SUBMIT_MOVE,
   type ApiError,
@@ -6,6 +7,8 @@ import {
   type GameOpened,
   type GameWatched,
   type HiddenCards,
+  type PackRules,
+  type RulesChanged,
   type ServerInfo,
 } from '@drownlight/protocol';
 import { Hono, type Context } from 'hono';
@@ -17,6 +20,7 @@ import type { z } from 'zod';
 import { AppError, STATUS } from '../errors.ts';
 import type { GameService } from '../games/service.ts';
 import type { LiveUpdates } from '../live.ts';
+import type { PackService } from '../packs/service.ts';
 import type { ThemeService } from '../themes/service.ts';
 import { sendFile } from './static-files.ts';
 
@@ -26,12 +30,12 @@ const MAX_PICTURE = 8 * 1024 * 1024;
 export interface AppOptions {
   games: GameService;
   themes: ThemeService;
+  packs: PackService;
   /** Null if open screens hear about changes from Firestore instead. */
   live: LiveUpdates | null;
   hostKey: string;
   contentDir: string;
   webDir: string;
-  info(): ServerInfo;
   logError?(error: unknown): void;
 }
 
@@ -48,11 +52,11 @@ async function readBody<T extends z.ZodType>(c: Context, schema: T): Promise<z.o
 export function createApp({
   games,
   themes,
+  packs,
   live,
   hostKey,
   contentDir,
   webDir,
-  info,
   logError = console.error,
 }: AppOptions): Hono {
   const app = new Hono();
@@ -79,10 +83,13 @@ export function createApp({
   app.onError((error, c) => {
     const known = error instanceof AppError ? error : new AppError('internal', 'Something went wrong on the server.');
     if (known.code === 'internal') logError(error);
-    return c.json<ApiError>({ error: { code: known.code, message: known.message } }, STATUS[known.code]);
+    return c.json<ApiError>(
+      { error: { code: known.code, message: known.message, problems: known.problems } },
+      STATUS[known.code],
+    );
   });
 
-  app.get('/api/info', (c) => c.json(info()));
+  app.get('/api/info', async (c) => c.json<ServerInfo>(await packs.info()));
 
   app.post('/api/games', async (c) => {
     requireHost(c);
@@ -134,6 +141,19 @@ export function createApp({
         await stream.writeSSE({ event: 'ping', data: '' });
       }
     });
+  });
+
+  app.get('/api/packs/:id', async (c) => {
+    requireHost(c);
+    return c.json<PackRules>(await packs.rules(c.req.param('id')));
+  });
+  app.patch('/api/packs/:id', async (c) => {
+    requireHost(c);
+    const { change, theme, names } = await readBody(c, CHANGE_RULES);
+    await themes.overrides(theme); // stop before anything is saved if there is no such theme
+    // Rules first: they can be refused. A card whose name isn't saved shows under its id, and can be named again.
+    const rules = await packs.change(c.req.param('id'), change);
+    return c.json<RulesChanged>({ ...rules, overrides: await themes.setNames(theme, names) });
   });
 
   app.put('/api/themes/:id/items/:key', async (c) => {

@@ -1,7 +1,8 @@
 import type { GamePack } from '@drownlight/engine';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ContentError, PACK_FILES, parsePack, type PackFile } from './pack-schema.ts';
+import { PACK_EDITS, withEdits, type PackEdits } from './pack-edits.ts';
+import { ContentError, PACK_FILES, parsePack, type PackFiles } from './pack-schema.ts';
 import { missingKeys, OVERRIDES_FILE, THEME_FILE, type ThemeItems, type ThemeOverrides } from './theme-schema.ts';
 
 /** Reads packs and themes from a content folder on disk. */
@@ -20,10 +21,20 @@ const folders = (path: string): string[] =>
 export const listPacks = (contentDir: string): string[] => folders(join(contentDir, 'packs'));
 export const listThemes = (contentDir: string): string[] => folders(join(contentDir, 'themes'));
 
-export function loadPack(contentDir: string, id: string): GamePack {
-  const files = Object.fromEntries(PACK_FILES.map((name) => [name, readJson(join(contentDir, 'packs', id, `${name}.json`))]));
-  return parsePack(files as Record<PackFile, unknown>);
+export const loadPackFiles = (contentDir: string, id: string): PackFiles =>
+  Object.fromEntries(PACK_FILES.map((name) => [name, readJson(join(contentDir, 'packs', id, `${name}.json`))])) as PackFiles;
+
+/** The pack as its files have it, without changes made in the app. */
+export const loadPack = (contentDir: string, id: string): GamePack => parsePack(loadPackFiles(contentDir, id));
+
+/** Changes made in the app on this computer. On Firebase they are in Firestore instead. */
+export function loadPackEdits(contentDir: string, id: string): PackEdits {
+  const path = join(contentDir, 'packs', id, 'edits.json');
+  return existsSync(path) ? PACK_EDITS.parse(readJson(path)) : {};
 }
+
+export const loadEditedPack = (contentDir: string, id: string): GamePack =>
+  parsePack(withEdits(loadPackFiles(contentDir, id), loadPackEdits(contentDir, id)));
 
 export function loadOverrides(contentDir: string, id: string): ThemeOverrides {
   const path = join(contentDir, 'themes', id, 'overrides.json');

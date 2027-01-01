@@ -1,7 +1,8 @@
 import type { ThemeOverrides } from '@drownlight/content';
 import { loadOverrides } from '@drownlight/content/node';
-import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { writeJson } from '../write-json.ts';
 import type { ThemeEdits } from './edits.ts';
 
 /** Saves changes beside the theme, as plain files you can also edit by hand. */
@@ -20,10 +21,7 @@ export class FileThemeEdits implements ThemeEdits {
 
   async update(theme: string, change: (overrides: ThemeOverrides) => ThemeOverrides): Promise<ThemeOverrides> {
     const overrides = change(loadOverrides(this.#contentDir, theme));
-    // Written to a temporary file first, so a crash can't leave half a file behind.
-    const path = this.#path(theme, 'overrides.json');
-    writeFileSync(`${path}.tmp`, `${JSON.stringify(overrides, null, 2)}\n`);
-    renameSync(`${path}.tmp`, path);
+    writeJson(this.#path(theme, 'overrides.json'), overrides);
     return overrides;
   }
 

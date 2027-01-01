@@ -11,6 +11,7 @@
     "properties": {
       "flag": {
         "type": "string",
+        "maxLength": 60,
         "pattern": "^[a-z][a-z0-9-]*$"
       },
       "pay": {
@@ -18,12 +19,13 @@
         "type": "object",
         "propertyNames": {
           "type": "string",
+          "maxLength": 60,
           "pattern": "^[a-z][a-z0-9-]*$"
         },
         "additionalProperties": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 9007199254740991
+          "maximum": 999
         }
       },
       "gain": {
@@ -31,12 +33,13 @@
         "type": "object",
         "propertyNames": {
           "type": "string",
+          "maxLength": 60,
           "pattern": "^[a-z][a-z0-9-]*$"
         },
         "additionalProperties": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 9007199254740991
+          "maximum": 999
         }
       },
       "needs": {
@@ -44,12 +47,13 @@
         "type": "object",
         "propertyNames": {
           "type": "string",
+          "maxLength": 60,
           "pattern": "^[a-z][a-z0-9-]*$"
         },
         "additionalProperties": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 9007199254740991
+          "maximum": 999
         }
       },
       "sendsCrew": {
