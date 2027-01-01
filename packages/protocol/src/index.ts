@@ -1,5 +1,5 @@
 /** The contract between the server and the web app: what is sent, and how requests are checked. */
-import type { GamePack, Move, PlayerView, Seat } from '@drownlight/engine';
+import type { GamePack, Move, OwnCards, Phase, PlayerView, PublicView, Seat } from '@drownlight/engine';
 import { z } from 'zod';
 
 const id = z.string().min(1).max(60);
@@ -64,6 +64,38 @@ export interface GameOpened extends GameSnapshot {
 export interface GameCreated {
   id: string;
   links: { seat: Seat; name: string; kind: PlayerKind; path: string | null }[];
+}
+
+/** One line in the host's list of games. Nothing in it is hidden from players. */
+export interface GameSummary extends GameInfo {
+  round: number;
+  phase: Phase;
+  waitingFor: Seat[];
+  winner: Seat | null;
+  seq: number;
+  createdAt: string;
+  /** When the last move was made, or the game was created. */
+  updatedAt: string;
+}
+
+/** Games with the latest move first. `next` asks for the page after this one, if there is one. */
+export interface GameList {
+  games: GameSummary[];
+  next: string | null;
+}
+
+/** One game as the host's window shows it, without hidden cards. */
+export interface GameWatched {
+  game: GameSummary;
+  pack: GamePack;
+  view: PublicView;
+  live: GameOpened['live'];
+}
+
+/** Every player's hidden cards, by seat. Sent only when the host asks to see them. */
+export interface HiddenCards {
+  seq: number;
+  players: OwnCards[];
 }
 
 export interface ServerInfo {

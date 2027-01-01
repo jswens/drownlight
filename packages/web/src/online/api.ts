@@ -4,8 +4,11 @@ import type {
   ApiErrorCode,
   CreateGame,
   GameCreated,
+  GameList,
   GameOpened,
   GameSnapshot,
+  GameWatched,
+  HiddenCards,
   ServerInfo,
   SubmitMove,
 } from '@drownlight/protocol';
@@ -55,6 +58,11 @@ const e = encodeURIComponent;
 export const api = {
   info: () => json<ServerInfo>(request('GET', '/info', '')),
   createGame: (hostKey: string, game: CreateGame) => json<GameCreated>(request('POST', '/games', hostKey, game)),
+  listGames: (hostKey: string, after: string | null) =>
+    json<GameList>(request('GET', `/games${after ? `?after=${e(after)}` : ''}`, hostKey)),
+  watchGame: (hostKey: string, id: string) => json<GameWatched>(request('GET', `/games/${e(id)}/watch`, hostKey)),
+  hiddenCards: (hostKey: string, id: string) => json<HiddenCards>(request('GET', `/games/${e(id)}/hidden`, hostKey)),
+  backup: (hostKey: string, id: string) => json<unknown>(request('GET', `/games/${e(id)}/backup`, hostKey)),
   openGame: (id: string, token: string) => json<GameOpened>(request('GET', `/games/${e(id)}`, token)),
   view: (id: string, token: string) => json<GameSnapshot>(request('GET', `/games/${e(id)}/view`, token)),
   move: (id: string, token: string, body: SubmitMove) =>

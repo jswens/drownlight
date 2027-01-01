@@ -26,6 +26,15 @@ export interface MoveRecord extends LoggedMove {
   at: string;
 }
 
+/** A game in the host's list. */
+export interface ListedGame extends Pick<StoredGame, 'id' | 'theme' | 'seats' | 'state' | 'seq'> {
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Where a page of the list ended. */
+export type ListPosition = Pick<ListedGame, 'id' | 'updatedAt'>;
+
 /** Moves made in answer to one request: a person's, then any by bots. */
 export type NewMove = LoggedMove;
 
@@ -33,7 +42,9 @@ export type NewMove = LoggedMove;
 export interface GameStore {
   /** Saves a new game with the moves bots made before anyone else, together or not at all. */
   create(game: StoredGame, moves: readonly NewMove[]): Promise<void>;
-  get(id: string): Promise<StoredGame | null>;
+  get(id: string): Promise<(StoredGame & ListedGame) | null>;
+  /** Games with the latest move first, starting after `after`. */
+  list(limit: number, after?: ListPosition): Promise<ListedGame[]>;
   /**
    * Adds moves after move number `after` and saves the state they lead to, together or not at all.
    * Returns false, and saves nothing, if someone else has moved since `after`.

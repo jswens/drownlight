@@ -21,16 +21,15 @@ export interface OwnCards {
   trickOrder: TrickOrder;
 }
 
-export interface PlayerView {
+/** What anyone at the table can see. */
+export interface PublicView {
   packId: string;
-  seat: Seat;
   round: number;
   firstSeat: Seat;
   turn: Seat;
   phase: Phase;
   waitingFor: Seat[];
   players: PublicPlayer[];
-  own: OwnCards;
   variants: Record<string, string>;
   occupied: Record<string, Seat[]>;
   closed: string[];
@@ -40,25 +39,26 @@ export interface PlayerView {
   lastBattle: BattleReport | null;
   winner: Seat | null;
   log: GameEvent[];
+}
+
+export interface PlayerView extends PublicView {
+  seat: Seat;
+  own: OwnCards;
   canUndo: boolean;
 }
 
 /**
- * The game as one player may see it. This is the only form of the game that leaves the server.
+ * The game as anyone at the table may see it, with no hidden cards. Players and the host's window both start from this.
  * Fields are listed one by one on purpose: anything new in GameState stays hidden until it is added here.
  */
-export function viewFor(state: GameState, seat: Seat): PlayerView {
-  const me = state.players[seat];
-  if (!me) throw new Error(`No player at seat ${seat}`);
-  const waiting = waitingFor(state);
+export function publicView(state: GameState): PublicView {
   return {
     packId: state.packId,
-    seat,
     round: state.round,
     firstSeat: state.firstSeat,
     turn: state.turn,
     phase: state.phase,
-    waitingFor: waiting,
+    waitingFor: waitingFor(state),
     players: state.players.map((p) => ({
       stores: p.stores,
       standing: p.standing,
@@ -67,13 +67,6 @@ export function viewFor(state: GameState, seat: Seat): PlayerView {
       done: p.done,
       counts: { hand: p.hand.length, deck: p.deck.length, tricks: p.tricks.length },
     })),
-    own: {
-      hand: me.hand,
-      deck: [...me.deck].sort(),
-      discard: [...me.discard, ...me.played],
-      tricks: me.tricks,
-      trickOrder: me.trickOrder,
-    },
     variants: state.variants,
     occupied: state.occupied,
     closed: state.closed,
@@ -83,6 +76,28 @@ export function viewFor(state: GameState, seat: Seat): PlayerView {
     lastBattle: state.lastBattle,
     winner: state.winner,
     log: state.log,
-    canUndo: waiting.includes(seat) && state.checkpoints.length > 0,
+  };
+}
+
+/** One player's hidden cards. Only for that player, or a host who asked to see them. */
+export function ownCards(state: GameState, seat: Seat): OwnCards {
+  const me = state.players[seat];
+  if (!me) throw new Error(`No player at seat ${seat}`);
+  return {
+    hand: me.hand,
+    deck: [...me.deck].sort(),
+    discard: [...me.discard, ...me.played],
+    tricks: me.tricks,
+    trickOrder: me.trickOrder,
+  };
+}
+
+/** The game as one player may see it. This is the only form of the game that a player's screen gets. */
+export function viewFor(state: GameState, seat: Seat): PlayerView {
+  return {
+    ...publicView(state),
+    seat,
+    own: ownCards(state, seat),
+    canUndo: waitingFor(state).includes(seat) && state.checkpoints.length > 0,
   };
 }

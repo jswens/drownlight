@@ -1,5 +1,14 @@
 import type { ThemeOverrides } from '@drownlight/content';
-import type { GameCreated, GameOpened, GameSnapshot, SubmitMove } from '@drownlight/protocol';
+import type {
+  GameCreated,
+  GameList,
+  GameOpened,
+  GameSnapshot,
+  GameSummary,
+  GameWatched,
+  HiddenCards,
+  SubmitMove,
+} from '@drownlight/protocol';
 import { replay, type Move } from '@drownlight/engine';
 import { chooseMove } from '@drownlight/bots';
 import assert from 'node:assert/strict';
@@ -136,18 +145,89 @@ export function testServer(setup: Setup): void {
       assert.ok(sent[1]!.endsWith(`https://play.test/g/${id}`));
     });
 
-    it('tells open screens straight away', { skip: setup.live !== 'stream' }, async () => {
-      const { id, tokens } = await newGame(['human', 'human']);
-      const stop = new AbortController();
-      const response = await fetch(`http://localhost:${server.port}/api/games/${id}/live`, {
-        headers: { authorization: `Bearer ${tokens[1]}` },
-        signal: stop.signal,
+    for (const watcher of ['a player', 'the host'])
+      it(`tells ${watcher} straight away`, { skip: setup.live !== 'stream' }, async () => {
+        const { id, tokens } = await newGame(['human', 'human']);
+        const stop = new AbortController();
+        const response = await fetch(`http://localhost:${server.port}/api/games/${id}/live`, {
+          headers: { authorization: `Bearer ${watcher === 'the host' ? HOST : tokens[1]}` },
+          signal: stop.signal,
+        });
+        const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+        let text = (await reader.read()).value ?? '';
+        await move(id, tokens[0]!, 0, { type: 'raiseSails', buy: [], trickOrder: 'win' });
+        while (!text.includes('data: 1')) text += (await reader.read()).value ?? '';
+        stop.abort();
       });
-      const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
-      let text = (await reader.read()).value ?? '';
+  });
+
+  describe('the host’s window', () => {
+    const secrets = [
+      'own',
+      'hand',
+      'deck',
+      'tricks',
+      'rng',
+      'marketDeck',
+      'prizeDeck',
+      'checkpoints',
+      'tokenHash',
+      'seed',
+    ];
+    /** Names of fields that hold something. Numbers are left out: a count shares its name with what it counts. */
+    const holding = (value: unknown): string[] =>
+      value && typeof value === 'object'
+        ? Object.entries(value).flatMap(([key, v]) => [...(typeof v === 'number' ? [] : [key]), ...holding(v)])
+        : [];
+    const page = async (after: string | null) =>
+      (await call<GameList>('GET', `/api/games${after ? `?after=${encodeURIComponent(after)}` : ''}`, HOST)).data;
+
+    it('lists every game, latest move first, without hidden cards', async () => {
+      const made = await Promise.all(Array.from({ length: 26 }, () => newGame(['human', 'human'])));
+      const moved = made[0]!;
+      await move(moved.id, moved.tokens[0]!, 0, { type: 'raiseSails', buy: [], trickOrder: 'win' });
+      const seen: GameSummary[] = [];
+      for (let after: string | null = null, first = true; first || after; first = false) {
+        const { games, next } = await page(after);
+        seen.push(...games);
+        after = next;
+      }
+      assert.equal(seen[0]!.id, moved.id);
+      assert.deepEqual(seen[0]!.waitingFor, [1]);
+      assert.equal(seen[0]!.players[1]!.name, 'P1');
+      const ids = seen.map((g) => g.id);
+      assert.equal(new Set(ids).size, ids.length);
+      for (const { id } of made) assert.ok(ids.includes(id));
+      for (const secret of secrets) assert.ok(!holding(seen).includes(secret), secret);
+      assert.equal((await call('GET', '/api/games?after=nonsense', HOST)).status, 400);
+    });
+
+    it('shows a game without hidden cards, and those only when asked', async () => {
+      const { id, tokens } = await newGame(['human', 'human']);
+      const { pack: _, ...watched } = (await call<GameWatched>('GET', `/api/games/${id}/watch`, HOST)).data;
+      assert.equal(watched.live, setup.live);
+      for (const secret of secrets) assert.ok(!holding(watched).includes(secret), secret);
+      const { players } = (await call<HiddenCards>('GET', `/api/games/${id}/hidden`, HOST)).data;
+      for (const [seat, token] of tokens.entries()) {
+        const { view } = (await call<GameSnapshot>('GET', `/api/games/${id}/view`, token)).data;
+        assert.deepEqual(players[seat], view.own);
+      }
+    });
+
+    it('backs up a game so it can be rebuilt, with no working links in it', async () => {
+      const { id, tokens } = await newGame(['human', 'bot']);
       await move(id, tokens[0]!, 0, { type: 'raiseSails', buy: [], trickOrder: 'win' });
-      while (!text.includes('data: 1')) text += (await reader.read()).value ?? '';
-      stop.abort();
+      const saved = (await call<any>('GET', `/api/games/${id}/backup`, HOST)).data;
+      assert.deepEqual(JSON.parse(JSON.stringify(replay(saved.pack, saved.setup, saved.moves))), saved.state);
+      assert.equal(saved.seats[0].name, 'P0');
+      assert.ok(!JSON.stringify(saved).includes(tokens[0]!));
+    });
+
+    it('is closed to players', async () => {
+      const { id, tokens } = await newGame(['human', 'human']);
+      for (const path of ['', `/${id}/watch`, `/${id}/hidden`, `/${id}/backup`])
+        assert.equal((await call('GET', `/api/games${path}`, tokens[0])).status, 401, path);
+      assert.equal((await call('GET', '/api/games/nope/watch', HOST)).status, 404);
     });
   });
 

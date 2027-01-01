@@ -44,6 +44,14 @@
       {
         "source": "/practice",
         "destination": "/index.html"
+      },
+      {
+        "source": "/host",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/host/*",
+        "destination": "/index.html"
       }
     ],
     "headers": [
@@ -65,7 +73,7 @@
         ]
       },
       {
-        "regex": "^/(|index\\.html|practice|g/.*|manifest\\.webmanifest|content/packs/.*|content/themes/[^/]+/(theme\\.json|art/.*))$",
+        "regex": "^/(|index\\.html|practice|host|host/.*|g/.*|manifest\\.webmanifest|content/packs/.*|content/themes/[^/]+/(theme\\.json|art/.*))$",
         "headers": [
           {
             "key": "Cache-Control",

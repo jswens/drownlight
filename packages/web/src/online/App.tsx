@@ -6,6 +6,7 @@ import { GameScreen } from '../ui/GameScreen.tsx';
 import { Message } from '../ui/Message.tsx';
 import { api } from './api.ts';
 import { Home } from './Home.tsx';
+import { HostWindow } from './host/HostWindow.tsx';
 import { knownGames, rememberGame } from './known-games.ts';
 import { openRemoteSession, type RemoteSession } from './remote-session.ts';
 import { createServerThemeStore } from './server-theme-store.ts';
@@ -46,6 +47,11 @@ async function openPractice(): Promise<{ session: GameSession; themes: ThemeStor
 
 /** The app when it is served by the Drownlight server. */
 export function App() {
+  const host = /^\/host(?:\/([\w-]+))?\/?$/.exec(location.pathname);
+  return host ? <HostWindow gameId={host[1] ?? null} /> : <PlayerApp />;
+}
+
+function PlayerApp() {
   const gameId = /^\/g\/([\w-]+)$/.exec(location.pathname)?.[1];
   const practice = location.pathname === '/practice';
   const [opened, setOpened] = useState<{ session: GameSession; themes: ThemeStore } | null>(null);

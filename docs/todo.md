@@ -16,5 +16,6 @@ The aim: a player downloads the art once, the first time they open the game, and
 ## Hosting
 
 - [ ] Put the game on a real Firebase project and play a game on real phones.
-- [ ] Build the management window: every game, whose turn it is, the live board, and hidden cards behind a button.
-- [ ] Add a button there that downloads every game as a backup.
+- [x] Build the management window: every game, whose turn it is, the live board, and hidden cards behind a button.
+- [x] Add a button there that downloads every game as a backup.
+- [ ] Load a backup back in.

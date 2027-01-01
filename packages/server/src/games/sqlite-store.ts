@@ -1,6 +1,6 @@
 import type { GameState, Move } from '@drownlight/engine';
 import { DatabaseSync } from 'node:sqlite';
-import type { GameStore, MoveRecord, NewMove, StoredGame } from './store.ts';
+import type { GameStore, ListedGame, ListPosition, MoveRecord, NewMove, StoredGame } from './store.ts';
 
 /** Schema changes, oldest first. Add new ones at the end; never edit one that has shipped. */
 const MIGRATIONS = [
@@ -76,7 +76,7 @@ export class SqliteGameStore implements GameStore {
     });
   }
 
-  async get(id: string): Promise<StoredGame | null> {
+  async get(id: string): Promise<(StoredGame & ListedGame) | null> {
     const row = this.#db.prepare('SELECT * FROM games WHERE id = ?').get(id) as
       Record<string, string | number> | undefined;
     if (!row) return null;
@@ -89,7 +89,28 @@ export class SqliteGameStore implements GameStore {
       seats: json('seats'),
       state: json('state'),
       seq: row.seq as number,
+      createdAt: row.created_at as string,
+      updatedAt: row.updated_at as string,
     };
+  }
+
+  async list(limit: number, after?: ListPosition): Promise<ListedGame[]> {
+    const rows = this.#db
+      .prepare(
+        `SELECT id, theme, seats, state, seq, created_at, updated_at FROM games
+         WHERE ? IS NULL OR (updated_at, id) < (?, ?)
+         ORDER BY updated_at DESC, id DESC LIMIT ?`,
+      )
+      .all(after?.id ?? null, after?.updatedAt ?? null, after?.id ?? null, limit) as Record<string, string | number>[];
+    return rows.map((row) => ({
+      id: row.id as string,
+      theme: row.theme as string,
+      seats: JSON.parse(row.seats as string),
+      state: JSON.parse(row.state as string),
+      seq: row.seq as number,
+      createdAt: row.created_at as string,
+      updatedAt: row.updated_at as string,
+    }));
   }
 
   async append(id: string, after: number, moves: readonly NewMove[], state: GameState): Promise<boolean> {

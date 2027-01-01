@@ -37,7 +37,7 @@ Choose a long, random host key: it creates games and shows every card. The first
 - For turn alerts when deploying by hand, put the settings in `firebase/.env`, which is kept out of git. `PUBLIC_URL` is only needed with a domain of your own.
 - Names and pictures changed in the app are kept in Firebase. `overrides.json` and `uploads/` on your computer are not deployed.
 - The first visit after a quiet spell is slower, because the function has to start.
-- Games are not backed up by themselves. `GET /api/games/:id/history` with the host key returns one whole game.
+- Games are not backed up by themselves. Use the button in the host's window now and then.
 - `npm run test:firebase` tests all this on your computer, without a project. It needs Java 25 or newer.
 
 ## On your own computer
@@ -95,6 +95,14 @@ play.example.com {
 ```
 
 Block port 3000 in the firewall, so players can only come in over HTTPS.
+
+## The host's window
+
+Open `/host` on your game's address, on a phone or a computer, and enter the host key. It lists every game with whose turn it is and when the last move was made. Open one to watch the board, each player's pieces and the log, which update as people play.
+
+Hidden cards stay covered until you press **Reveal hidden cards**. Before that they are not even sent to your screen, so you can use the window for a game you're playing in.
+
+**Download every game** saves one file with all games and moves. There is no way to load it back in yet. It holds hidden cards, but no working player links.
 
 ## Settings
 

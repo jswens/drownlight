@@ -24,7 +24,7 @@ Packages only depend on ones above them in this drawing. `packages/engine/test/b
 
 **The server decides.** A browser sends "place this card there"; the server checks it, saves the move and the new state in one transaction, and only then tells anyone.
 
-**Players only get what they may see.** `viewFor` lists every field a player receives, so something new in the state stays hidden until someone adds it there.
+**Players only get what they may see.** `publicView` lists what everyone sees, and `viewFor` adds a player's own cards, so something new in the state stays hidden until someone adds it there. The host's window gets `publicView` too, and asks for hidden cards separately.
 
 **Rules are data where they can be.** Cards, costs, rewards and numbers come from the pack. A homebrew variant is a set of settings to replace. Code is needed only for a new kind of effect.
 
