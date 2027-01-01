@@ -1,4 +1,4 @@
-import type { GamePack, GameSetup, GameState, LoggedMove, Move, Seat } from '@drownlight/engine';
+import type { GamePack, GameSetup, GameState, LoggedMove } from '@drownlight/engine';
 import type { PlayerKind } from '@drownlight/protocol';
 
 export interface StoredSeat {
@@ -26,12 +26,19 @@ export interface MoveRecord extends LoggedMove {
   at: string;
 }
 
+/** Moves made in answer to one request: a person's, then any by bots. */
+export type NewMove = LoggedMove;
+
 /** Where games are kept. To use another database, write another class with these methods. */
 export interface GameStore {
-  create(game: StoredGame): void;
-  get(id: string): StoredGame | null;
-  /** Adds one move and saves the state after it, together or not at all. Fails if `seq` isn't the next number. */
-  append(id: string, seq: number, seat: Seat, move: Move, state: GameState): void;
-  moves(id: string): MoveRecord[];
-  close(): void;
+  /** Saves a new game with the moves bots made before anyone else, together or not at all. */
+  create(game: StoredGame, moves: readonly NewMove[]): Promise<void>;
+  get(id: string): Promise<StoredGame | null>;
+  /**
+   * Adds moves after move number `after` and saves the state they lead to, together or not at all.
+   * Returns false, and saves nothing, if someone else has moved since `after`.
+   */
+  append(id: string, after: number, moves: readonly NewMove[], state: GameState): Promise<boolean>;
+  moves(id: string): Promise<MoveRecord[]>;
+  close(): Promise<void>;
 }

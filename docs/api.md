@@ -4,17 +4,17 @@ Everything is JSON over HTTP. The types and checks are in `packages/protocol/src
 
 Send a key as `Authorization: Bearer <key>`. A **player key** is the part of a private link after `#`. The **host key** is printed when the server starts.
 
-| Request                          | Key    | What it does                                                            |
-| -------------------------------- | ------ | ----------------------------------------------------------------------- |
-| `GET /api/info`                  |        | The packs and themes a new game can use                                 |
-| `POST /api/games`                | Host   | Creates a game. Returns one private link per person                     |
-| `GET /api/games/:id`             | Player | Everything a screen needs to open the game: rules, players and view     |
-| `GET /api/games/:id/view`        | Player | The game as this player may see it, and the number of moves so far      |
-| `POST /api/games/:id/moves`      | Player | Makes a move: `{ "seq": 12, "move": { "type": "endTurn" } }`            |
-| `GET /api/games/:id/live`        | Player | Server-sent events. `seq` carries the new move number after each change |
-| `GET /api/games/:id/history`     | Host   | The whole game: setup, rules, state and every move                      |
-| `PUT /api/themes/:id/items/:key` | Host   | Changes one name or picture. `{}` goes back to the original             |
-| `POST /api/themes/:id/pictures`  | Host   | Stores a JPG, PNG, WebP or GIF of up to 8 MB. Returns its path          |
+| Request                          | Key    | What it does                                                                                                                                   |
+| -------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/info`                  |        | The packs and themes a new game can use                                                                                                        |
+| `POST /api/games`                | Host   | Creates a game. Returns one private link per person                                                                                            |
+| `GET /api/games/:id`             | Player | Everything a screen needs to open the game: rules, players and view                                                                            |
+| `GET /api/games/:id/view`        | Player | The game as this player may see it, and the number of moves so far                                                                             |
+| `POST /api/games/:id/moves`      | Player | Makes a move: `{ "seq": 12, "move": { "type": "endTurn" } }`                                                                                   |
+| `GET /api/games/:id/live`        | Player | Server-sent events. `seq` carries the new move number after each change. Not on Firebase, where screens watch the Firestore record `live/<id>` |
+| `GET /api/games/:id/history`     | Host   | The whole game: setup, rules, state and every move                                                                                             |
+| `PUT /api/themes/:id/items/:key` | Host   | Changes one name or picture. `{}` goes back to the original                                                                                    |
+| `POST /api/themes/:id/pictures`  | Host   | Stores a JPG, PNG, WebP or GIF of up to 8 MB. Returns its path                                                                                 |
 
 `history` includes hidden cards and the seed, so don't share it while a game is going.
 

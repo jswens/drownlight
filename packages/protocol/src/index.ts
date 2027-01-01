@@ -56,6 +56,8 @@ export interface GameSnapshot {
 export interface GameOpened extends GameSnapshot {
   game: GameInfo;
   pack: GamePack;
+  /** How to hear about new moves: the server's own stream, or the record `live/<game>` in Firestore. */
+  live: 'stream' | 'firestore';
 }
 
 /** `path` is the player's private link. Anyone who has it can play as them. */

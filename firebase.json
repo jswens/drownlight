@@ -1,0 +1,104 @@
+{
+  "firestore": {
+    "rules": "firebase/firestore.rules",
+    "indexes": "firebase/firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "firebase/storage.rules"
+  },
+  "functions": [
+    {
+      "source": "dist-firebase/functions",
+      "codebase": "default",
+      "runtime": "nodejs24"
+    }
+  ],
+  "hosting": {
+    "public": "dist-firebase/public",
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "function": {
+          "functionId": "app",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/content/themes/*/overrides.json",
+        "function": {
+          "functionId": "app",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/content/themes/*/uploads/*",
+        "function": {
+          "functionId": "app",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/g/*",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/practice",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Referrer-Policy",
+            "value": "no-referrer"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "SAMEORIGIN"
+          }
+        ]
+      },
+      {
+        "regex": "^/(|index\\.html|practice|g/.*|manifest\\.webmanifest|content/packs/.*|content/themes/[^/]+/(theme\\.json|art/.*))$",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/assets/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      }
+    ]
+  },
+  "emulators": {
+    "functions": {
+      "port": 5001
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "storage": {
+      "port": 9199
+    },
+    "hosting": {
+      "port": 5000
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
+}

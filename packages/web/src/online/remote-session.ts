@@ -29,7 +29,8 @@ export interface RemoteSession extends GameSession {
 
 /** A game on the server. The server decides everything; this only sends moves and keeps the screen up to date. */
 export async function openRemoteSession(id: string, token: string): Promise<RemoteSession> {
-  const { game, pack, ...first } = await api.openGame(id, token);
+  const { game, pack, live, ...first } = await api.openGame(id, token);
+  const listenToMoves = live === 'firestore' ? (await import('./firestore-live.ts')).listen : listen;
   const current = new Observable<GameSnapshot>(first);
   const stop = new AbortController();
 
@@ -39,7 +40,7 @@ export async function openRemoteSession(id: string, token: string): Promise<Remo
   const refresh = async () => accept(await api.view(id, token));
   const keepListening = async () => {
     while (!stop.signal.aborted) {
-      await listen(id, token, stop.signal, (seq) => {
+      await listenToMoves(id, token, stop.signal, (seq) => {
         if (seq > current.get().seq) void refresh().catch(() => {});
       }).catch(() => {});
       if (!stop.signal.aborted) await wait(RETRY_MS);

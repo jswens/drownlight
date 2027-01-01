@@ -1,6 +1,6 @@
-import type { GameState, Move, Seat } from '@drownlight/engine';
+import type { GameState, Move } from '@drownlight/engine';
 import { DatabaseSync } from 'node:sqlite';
-import type { GameStore, MoveRecord, StoredGame } from './store.ts';
+import type { GameStore, MoveRecord, NewMove, StoredGame } from './store.ts';
 
 /** Schema changes, oldest first. Add new ones at the end; never edit one that has shipped. */
 const MIGRATIONS = [
@@ -55,25 +55,28 @@ export class SqliteGameStore implements GameStore {
     }
   }
 
-  create(game: StoredGame): void {
-    this.#db
-      .prepare(
-        'INSERT INTO games (id, theme, pack, setup, seats, state, seq, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      )
-      .run(
-        game.id,
-        game.theme,
-        JSON.stringify(game.pack),
-        JSON.stringify(game.setup),
-        JSON.stringify(game.seats),
-        JSON.stringify(game.state),
-        game.seq,
-        now(),
-        now(),
-      );
+  async create(game: StoredGame, moves: readonly NewMove[]): Promise<void> {
+    this.#transaction(() => {
+      this.#db
+        .prepare(
+          'INSERT INTO games (id, theme, pack, setup, seats, state, seq, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        )
+        .run(
+          game.id,
+          game.theme,
+          JSON.stringify(game.pack),
+          JSON.stringify(game.setup),
+          JSON.stringify(game.seats),
+          JSON.stringify(game.state),
+          game.seq,
+          now(),
+          now(),
+        );
+      this.#log(game.id, 0, moves);
+    });
   }
 
-  get(id: string): StoredGame | null {
+  async get(id: string): Promise<StoredGame | null> {
     const row = this.#db.prepare('SELECT * FROM games WHERE id = ?').get(id) as
       Record<string, string | number> | undefined;
     if (!row) return null;
@@ -89,19 +92,24 @@ export class SqliteGameStore implements GameStore {
     };
   }
 
-  append(id: string, seq: number, seat: Seat, move: Move, state: GameState): void {
+  async append(id: string, after: number, moves: readonly NewMove[], state: GameState): Promise<boolean> {
+    let saved = false;
     this.#transaction(() => {
       const { changes } = this.#db
         .prepare('UPDATE games SET state = ?, seq = ?, updated_at = ? WHERE id = ? AND seq = ?')
-        .run(JSON.stringify(state), seq, now(), id, seq - 1);
-      if (changes !== 1) throw new Error(`Move ${seq} is not the next move in game ${id}`);
-      this.#db
-        .prepare('INSERT INTO moves (game_id, seq, seat, move, at) VALUES (?, ?, ?, ?, ?)')
-        .run(id, seq, seat, JSON.stringify(move), now());
+        .run(JSON.stringify(state), after + moves.length, now(), id, after);
+      saved = changes === 1;
+      if (saved) this.#log(id, after, moves);
     });
+    return saved;
   }
 
-  moves(id: string): MoveRecord[] {
+  #log(id: string, after: number, moves: readonly NewMove[]): void {
+    const insert = this.#db.prepare('INSERT INTO moves (game_id, seq, seat, move, at) VALUES (?, ?, ?, ?, ?)');
+    for (const [i, { seat, move }] of moves.entries()) insert.run(id, after + i + 1, seat, JSON.stringify(move), now());
+  }
+
+  async moves(id: string): Promise<MoveRecord[]> {
     const rows = this.#db.prepare('SELECT seq, seat, move, at FROM moves WHERE game_id = ? ORDER BY seq').all(id);
     return (rows as { seq: number; seat: number; move: string; at: string }[]).map((r) => ({
       ...r,
@@ -109,7 +117,7 @@ export class SqliteGameStore implements GameStore {
     }));
   }
 
-  close(): void {
+  async close(): Promise<void> {
     this.#db.close();
   }
 }

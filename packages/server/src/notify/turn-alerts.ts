@@ -8,7 +8,9 @@ const RECENT = 4;
 export interface TurnAlertOptions {
   channels: Channel[];
   publicUrl: string;
-  loadTheme(id: string): Theme;
+  loadTheme(id: string): Promise<Theme>;
+  /** Remembers what was last said about each game. False if this was said already. In memory if left out. */
+  isNews?(gameId: string, turn: string): Promise<boolean>;
   log?(message: string): void;
 }
 
@@ -20,13 +22,22 @@ export class TurnAlerts {
   readonly #options: TurnAlertOptions;
   /** Who was last told about each game, so an undo or a second captain doesn't send it again. */
   readonly #told = new Map<string, string>();
+  readonly #isNews: NonNullable<TurnAlertOptions['isNews']>;
 
   constructor(options: TurnAlertOptions) {
     this.#options = options;
+    this.#isNews =
+      options.isNews ??
+      (async (gameId, turn) => {
+        const news = this.#told.get(gameId) !== turn;
+        this.#told.set(gameId, turn);
+        return news;
+      });
   }
 
   async gameChanged(game: StoredGame): Promise<void> {
-    const text = this.#message(game);
+    if (!this.#options.channels.length) return;
+    const text = await this.#message(game);
     if (!text) return;
     await Promise.all(
       this.#options.channels.map(async (channel) => {
@@ -40,15 +51,14 @@ export class TurnAlerts {
     );
   }
 
-  #message(game: StoredGame): string | null {
+  async #message(game: StoredGame): Promise<string | null> {
     const { state, seats, pack } = game;
     const people = waitingFor(state).filter((seat) => seats[seat]?.kind === 'human');
     if (!people.length && state.phase !== 'over') return null;
     const turn = [state.round, state.phase === 'tricks', state.phase === 'over', ...people].join();
-    if (this.#told.get(game.id) === turn) return null;
-    this.#told.set(game.id, turn);
+    if (!(await this.#isNews(game.id, turn))) return null;
 
-    const theme = this.#options.loadTheme(game.theme);
+    const theme = await this.#options.loadTheme(game.theme);
     const names = seats.map((s) => s.name);
     const recent = state.log.slice(-RECENT).map((event) => {
       const line = describeEvent(pack, theme, names, event);
