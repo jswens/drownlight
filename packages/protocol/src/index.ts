@@ -1,5 +1,6 @@
 /** The contract between the server and the web app: what is sent, and how requests are checked. */
 import type { GamePack, Move, OwnCards, Phase, PlayerView, PublicView, Seat } from '@drownlight/engine';
+import { PACK_EDITS, THEME_NAMES, type PackEdits, type PackFiles, type ThemeOverrides } from '@drownlight/content';
 import { z } from 'zod';
 
 const id = z.string().min(1).max(60);
@@ -102,9 +103,27 @@ export interface ServerInfo {
   packs: { id: string; pack: GamePack; themes: string[] }[];
 }
 
+/** A pack's own files, and what the host changed in them. */
+export interface PackRules {
+  files: PackFiles;
+  edits: PackEdits;
+}
+
+/** New values for cards, settings and so on, with wording to go with them. All of `change` is saved, or none of it. */
+export const CHANGE_RULES = z.strictObject({
+  change: PACK_EDITS.default({}),
+  theme: id,
+  names: THEME_NAMES.default({}),
+});
+export type ChangeRules = z.input<typeof CHANGE_RULES>;
+
+export interface RulesChanged extends PackRules {
+  overrides: ThemeOverrides;
+}
+
 export type ApiErrorCode =
   'badRequest' | 'unauthorized' | 'notFound' | 'outOfDate' | 'illegalMove' | 'tooLarge' | 'internal';
 
 export interface ApiError {
-  error: { code: ApiErrorCode; message: string };
+  error: { code: ApiErrorCode; message: string; problems?: string[] | undefined };
 }

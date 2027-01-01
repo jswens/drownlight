@@ -96,8 +96,8 @@ export function GameList({ hostKey, explain }: HostPageProps) {
       <section className="panel">
         <h2>Backup</h2>
         <p>
-          Downloads every game as one file, hidden cards included. Don’t open it if you’re playing. Names and pictures
-          you changed are not in it.
+          Downloads every game as one file, hidden cards included. Don’t open it if you’re playing. Rules, names and
+          pictures you changed are not in it.
         </p>
         <button className="button" disabled={busy || !games?.length} onClick={() => void backup()}>
           Download every game

@@ -3,9 +3,11 @@ import { z } from 'zod';
 
 /** Schemas for the files in `content/packs/<id>/`. Unknown fields are errors, so typos don't pass silently. */
 
-export const ID = z.string().regex(/^[a-z][a-z0-9-]*$/, 'use lower-case letters, digits and dashes');
-const count = z.int().min(0);
-const amounts = z.record(ID, z.int().min(1));
+export const ID = z.string().regex(/^[a-z][a-z0-9-]*$/, 'use lower-case letters, digits and dashes').max(60);
+/** More than any game needs. It stops a slip such as 20000 copies from making a game too big to run. */
+const MOST = 999;
+const count = z.int().min(0).max(MOST);
+const amounts = z.record(ID, z.int().min(1).max(MOST));
 
 const settings = z.strictObject({
   winAt: z.int().min(1),
@@ -67,6 +69,8 @@ export const FILES = {
 
 export type PackFile = keyof typeof FILES;
 export const PACK_FILES = Object.keys(FILES) as PackFile[];
+/** A pack's files as they are written, before they are checked. */
+export type PackFiles = Record<PackFile, unknown>;
 
 export class ContentError extends Error {
   readonly problems: string[];
@@ -82,6 +86,9 @@ const withoutSchema = <T extends object>(file: T): Omit<T, '$schema'> => {
   return rest as Omit<T, '$schema'>;
 };
 
+/** What would have been right, unless there are too many to read. */
+export const listChoices = (ids: readonly string[]): string => (ids.length > 15 ? '' : ` (${ids.join(', ')})`);
+
 /** Things a schema can't see: ids that point at something in another file. */
 function findBrokenLinks(pack: GamePack): string[] {
   const problems: string[] = [];
@@ -89,7 +96,7 @@ function findBrokenLinks(pack: GamePack): string[] {
   const tracked = pack.factions.filter((f) => f.standing).map((f) => f.id);
   const rewards = [...pack.resources, ...tracked, ...SPECIAL_EFFECTS];
   const check = (where: string, ids: Iterable<string>, allowed: readonly string[], what: string) => {
-    for (const id of ids) if (!allowed.includes(id)) problems.push(`${where}: "${id}" is not ${what} (${allowed.join(', ')})`);
+    for (const id of ids) if (!allowed.includes(id)) problems.push(`${where}: "${id}" is not ${what}${listChoices(allowed)}`);
   };
   const checkSettings = (where: string, s: Partial<GamePack['settings']>) => {
     check(`${where}.winResource`, s.winResource ? [s.winResource] : [], pack.resources, 'a resource');
@@ -101,6 +108,7 @@ function findBrokenLinks(pack: GamePack): string[] {
 
   const repeated = rewards.filter((id, i) => rewards.indexOf(id) !== i);
   for (const id of repeated) problems.push(`game.json: "${id}" is used twice among resources, factions and special effects`);
+  if (pack.players.min > pack.players.max) problems.push('game.json players: min is more than max');
   checkSettings('game.json settings', pack.settings);
   check('game.json start.resources', Object.keys(pack.start.resources), pack.resources, 'a resource');
   check('game.json start.standing', Object.keys(pack.start.standing), tracked, 'a faction with standing');
@@ -124,12 +132,16 @@ function findBrokenLinks(pack: GamePack): string[] {
   }
   for (const file of ['cards', 'spaces', 'prizes', 'tricks'] as const) {
     if (!Object.keys(pack[file]).length) problems.push(`${file}.json is empty`);
+    for (const id of Object.keys(pack[file])) {
+      const named = ID.safeParse(id);
+      if (!named.success) problems.push(`${file}.json ${id}: ${named.error.issues[0]!.message}`);
+    }
   }
   return problems;
 }
 
 /** Turns the raw files into a pack the engine can use, or explains everything that is wrong with them. */
-export function parsePack(files: Record<PackFile, unknown>): GamePack {
+export function parsePack(files: PackFiles): GamePack {
   const problems: string[] = [];
   const read = <F extends PackFile>(name: F): z.output<(typeof FILES)[F]> | null => {
     const result = FILES[name].safeParse(files[name]);

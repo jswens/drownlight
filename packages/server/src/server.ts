@@ -5,10 +5,11 @@ import type { Config } from './config.ts';
 import { GameService } from './games/service.ts';
 import { SqliteGameStore } from './games/sqlite-store.ts';
 import { createApp } from './http/app.ts';
-import { serverInfo } from './info.ts';
 import { LiveUpdates } from './live.ts';
 import { channelsFrom, type Channel } from './notify/channels.ts';
 import { TurnAlerts } from './notify/turn-alerts.ts';
+import { FilePackEdits } from './packs/file-edits.ts';
+import { PackService } from './packs/service.ts';
 import { FileThemeEdits } from './themes/file-edits.ts';
 import { ThemeService } from './themes/service.ts';
 
@@ -24,6 +25,7 @@ export async function startServer(config: Config, channels: Channel[] = channels
 
   const store = new SqliteGameStore(join(config.dataDir, 'games.db'));
   const themes = new ThemeService(contentDir, new FileThemeEdits(contentDir));
+  const packs = new PackService(contentDir, new FilePackEdits(contentDir));
   const live = new LiveUpdates();
   const alerts = new TurnAlerts({
     channels,
@@ -33,7 +35,7 @@ export async function startServer(config: Config, channels: Channel[] = channels
   });
   const games = new GameService({
     store,
-    loadPack: (id) => loadPack(contentDir, id),
+    loadPack: (id) => packs.load(id),
     onChange(game) {
       live.publish(game.id, game.seq);
       void alerts.gameChanged(game).catch(console.error);
@@ -42,11 +44,11 @@ export async function startServer(config: Config, channels: Channel[] = channels
   const app = createApp({
     games,
     themes,
+    packs,
     live,
     contentDir,
     hostKey: config.hostKey,
     webDir: config.webDir,
-    info: () => serverInfo(contentDir),
   });
 
   const { server, port } = await new Promise<{ server: ServerType; port: number }>((ready) => {

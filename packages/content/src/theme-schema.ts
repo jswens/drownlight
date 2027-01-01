@@ -21,9 +21,15 @@ export const THEME_OVERRIDE = THEME_ITEM.partial();
 export const THEME_FILE = z.strictObject({ $schema: z.string().optional(), id: z.string(), items: z.record(THEME_KEY, THEME_ITEM) });
 export const OVERRIDES_FILE = z.record(THEME_KEY, THEME_OVERRIDE);
 
+/** New wording for many items at once. Pictures are left alone, and empty text goes back to the original. */
+export const THEME_NAMES = z.record(THEME_KEY, z.strictObject({
+  name: name.or(z.literal('')), plural: name.or(z.literal('')), text: text.or(z.literal('')),
+}).partial());
+
 export type Art = z.output<typeof ART>;
 export type ThemeItem = z.output<typeof THEME_ITEM>;
 export type ThemeOverride = z.output<typeof THEME_OVERRIDE>;
+export type ThemeNames = z.output<typeof THEME_NAMES>;
 export type ThemeItems = Record<string, ThemeItem>;
 export type ThemeOverrides = Record<string, ThemeOverride>;
 

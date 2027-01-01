@@ -23,8 +23,9 @@ export function ItemEditor({
 }) {
   const game = useGame();
   const { theme, themes } = game;
-  const base = theme.base[item]!;
   const before = theme.overrides[item] ?? {};
+  /** Something added in the app has no original, so its name can only be changed, not put back. */
+  const base = theme.base[item] ?? { ...before, name: theme.name(item) };
   const [names, setNames] = useState({ name: before.name ?? '', plural: before.plural ?? '', text: before.text ?? '' });
   const [art, setArt] = useState(placed(before.art));
   const [picture, setPicture] = useState<Blob | null>(null);

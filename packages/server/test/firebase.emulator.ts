@@ -1,4 +1,4 @@
-import { OVERRIDES_FILE } from '@drownlight/content';
+import { OVERRIDES_FILE, PACK_EDITS } from '@drownlight/content';
 import { serve, type ServerType } from '@hono/node-server';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -49,6 +49,15 @@ testServer({
     const theme = await getFirestore(inspector).doc('themes/drownlight').get();
     return OVERRIDES_FILE.parse(JSON.parse(theme.get('overrides')));
   },
+  async packEdits() {
+    const pack = await getFirestore(inspector).doc('packs/drownlight').get();
+    return PACK_EDITS.parse(JSON.parse(pack.get('edits')));
+  },
+  async breakPackEdits(edits) {
+    await getFirestore(inspector)
+      .doc('packs/drownlight')
+      .set({ edits: JSON.stringify(edits) });
+  },
   hasPicture: async (file) => (await getStorage(inspector).bucket().file(`themes/drownlight/${file}`).exists())[0],
   cleanUp: () => deleteApp(inspector),
 });
@@ -70,6 +79,7 @@ describe('what a browser can reach without the server', () => {
       'games/rules-test',
       'games/rules-test/moves/1',
       'themes/drownlight',
+      'packs/drownlight',
       'alerts/x',
     ])
       assert.equal(await status(`${records}/${path}`), 403, path);

@@ -35,7 +35,7 @@ Choose a long, random host key: it creates games and shows every card. The first
 **Good to know**
 
 - For turn alerts when deploying by hand, put the settings in `firebase/.env`, which is kept out of git. `PUBLIC_URL` is only needed with a domain of your own.
-- Names and pictures changed in the app are kept in Firebase. `overrides.json` and `uploads/` on your computer are not deployed.
+- Rules, names and pictures changed in the app are kept in Firebase. `edits.json`, `overrides.json` and `uploads/` on your computer are not deployed.
 - The first visit after a quiet spell is slower, because the function has to start.
 - Games are not backed up by themselves. Use the button in the host's window now and then.
 - `npm run test:firebase` tests all this on your computer, without a project. It needs Java 25 or newer.
@@ -104,6 +104,8 @@ Hidden cards stay covered until you press **Reveal hidden cards**. Before that t
 
 **Download every game** saves one file with all games and moves. There is no way to load it back in yet. It holds hidden cards, but no working player links.
 
+The **Cards** and **Rules** pages change what new games are made of, one thing at a time or with an import. See [Changing the rules](homebrew.md#in-the-app).
+
 ## Settings
 
 On a computer of yours, set these in `.env` or as environment variables.
@@ -143,7 +145,7 @@ Open the game over HTTPS in Chrome on Android and choose **Install app** or **Ad
 
 On a computer of yours: stop the server first, then copy `data/`. While it runs, recent moves can be in the extra files beside `games.db`, so copying that one file isn't enough.
 
-Changes made in the app under **Names and art** are saved in `content/themes/<theme>/overrides.json` and `uploads/`. Commit them to git, or back them up with the data.
+Changes made in the app under **Names and art** are saved in `content/themes/<theme>/overrides.json` and `uploads/`. Changed cards and rules are in `content/packs/<pack>/edits.json`. Commit them to git, or back them up with the data. Anywhere, **Download everything** on the host's Rules page saves the rules and names as one file you can import again.
 
 ## Updating
 

@@ -12,6 +12,13 @@ export interface Picture {
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** A name for something the theme doesn't know yet, such as a card added in the app: "card.storm-pilot" is "Storm pilot". */
+function nameFromKey(key: string): string {
+  const [kind, id = key] = key.split('.');
+  const words = id.replaceAll('-', ' ');
+  return kind === 'resource' ? words : capital(words);
+}
+
 /**
  * Names and pictures for one game. All wording goes through here, so a renamed card shows its new name everywhere.
  *
@@ -34,7 +41,7 @@ export class Theme {
   }
 
   item(key: string): ThemeItem {
-    return { ...(this.base[key] ?? { name: key }), ...this.overrides[key] };
+    return { ...(this.base[key] ?? { name: nameFromKey(key) }), ...this.overrides[key] };
   }
 
   name(key: string): string {

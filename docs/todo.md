@@ -19,3 +19,8 @@ The aim: a player downloads the art once, the first time they open the game, and
 - [x] Build the management window: every game, whose turn it is, the live board, and hidden cards behind a button.
 - [x] Add a button there that downloads every game as a backup.
 - [ ] Load a backup back in.
+
+## Cards and rules
+
+- [x] Change cards and rules in the host's window, one by one or with an import.
+- [ ] Add many pictures at once, matched to cards by file name.

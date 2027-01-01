@@ -6,6 +6,7 @@
     { "collectionGroup": "games", "fieldPath": "seats", "indexes": [] },
     { "collectionGroup": "games", "fieldPath": "state", "indexes": [] },
     { "collectionGroup": "moves", "fieldPath": "move", "indexes": [] },
-    { "collectionGroup": "themes", "fieldPath": "overrides", "indexes": [] }
+    { "collectionGroup": "themes", "fieldPath": "overrides", "indexes": [] },
+    { "collectionGroup": "packs", "fieldPath": "edits", "indexes": [] }
   ]
 }

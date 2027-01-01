@@ -1,4 +1,4 @@
-import { Theme, THEME_KEY, THEME_OVERRIDE, type ThemeOverrides } from '@drownlight/content';
+import { Theme, THEME_KEY, THEME_OVERRIDE, type ThemeNames, type ThemeOverrides } from '@drownlight/content';
 import { listThemes, loadThemeItems } from '@drownlight/content/node';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -71,6 +71,22 @@ export class ThemeService {
     if (previous?.startsWith('uploads/') && !Object.values(overrides).some((o) => artFile(o) === previous))
       await this.#edits.removePicture(id, previous);
     return overrides;
+  }
+
+  /** Changes the wording of many items at once and leaves their pictures alone. What matches the original isn't kept. */
+  async setNames(id: string, names: ThemeNames): Promise<ThemeOverrides> {
+    this.#dir(id);
+    const base = loadThemeItems(this.#contentDir, id);
+    return this.#edits.update(id, (current) => {
+      const changed = Object.entries(names).map(([key, wording]) => {
+        const merged = Object.entries({ ...current[key], ...wording });
+        const kept = merged.filter(([part, value]) => value && value !== base[key]?.[part as keyof typeof wording]);
+        return [key, Object.fromEntries(kept)] as const;
+      });
+      return Object.fromEntries(
+        Object.entries({ ...current, ...Object.fromEntries(changed) }).filter(([, item]) => Object.keys(item).length),
+      );
+    });
   }
 
   /** Stores a picture under a name made from its content, and returns its path inside the theme. */

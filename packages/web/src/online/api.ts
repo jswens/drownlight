@@ -2,6 +2,7 @@ import type { ThemeOverride, ThemeOverrides } from '@drownlight/content';
 import type {
   ApiError,
   ApiErrorCode,
+  ChangeRules,
   CreateGame,
   GameCreated,
   GameList,
@@ -9,6 +10,8 @@ import type {
   GameSnapshot,
   GameWatched,
   HiddenCards,
+  PackRules,
+  RulesChanged,
   ServerInfo,
   SubmitMove,
 } from '@drownlight/protocol';
@@ -16,10 +19,13 @@ import type {
 /** A request the server refused. `message` is meant for the player. */
 export class RequestFailed extends Error {
   readonly code: ApiErrorCode | 'offline';
-  constructor(code: ApiErrorCode | 'offline', message: string) {
+  /** Everything that is wrong, when there can be several things. */
+  readonly problems: string[];
+  constructor(code: ApiErrorCode | 'offline', message: string, problems: string[] = []) {
     super(message);
     this.name = 'RequestFailed';
     this.code = code;
+    this.problems = problems;
   }
 }
 
@@ -49,7 +55,7 @@ async function request(
   const { error } = (await response
     .json()
     .catch(() => ({ error: { code: 'internal', message: 'Something went wrong on the server.' } }))) as ApiError;
-  throw new RequestFailed(error.code, error.message);
+  throw new RequestFailed(error.code, error.message, error.problems);
 }
 
 const json = async <T>(response: Promise<Response>): Promise<T> => (await response).json() as Promise<T>;
@@ -69,6 +75,9 @@ export const api = {
     json<GameSnapshot>(request('POST', `/games/${e(id)}/moves`, token, body)),
   live: (id: string, token: string, signal: AbortSignal) =>
     request('GET', `/games/${e(id)}/live`, token, undefined, signal),
+  rules: (hostKey: string, pack: string) => json<PackRules>(request('GET', `/packs/${e(pack)}`, hostKey)),
+  changeRules: (hostKey: string, pack: string, change: ChangeRules) =>
+    json<RulesChanged>(request('PATCH', `/packs/${e(pack)}`, hostKey, change)),
   saveItem: (hostKey: string, theme: string, key: string, change: ThemeOverride) =>
     json<ThemeOverrides>(request('PUT', `/themes/${e(theme)}/items/${e(key)}`, hostKey, change)),
   addPicture: (hostKey: string, theme: string, picture: Blob) =>

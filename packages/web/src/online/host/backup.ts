@@ -1,4 +1,5 @@
 import { api } from '../api.ts';
+import { download } from './download.ts';
 
 /**
  * Collects every game and saves them as one file. Games are fetched one by one, so no single request gets too big.
@@ -21,11 +22,6 @@ export async function downloadBackup(hostKey: string, onProgress: (done: number)
     } while (after);
   }
   const savedAt = new Date().toISOString();
-  const file = new Blob([JSON.stringify({ savedAt, games: [...games.values()] })], { type: 'application/json' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(file);
-  link.download = `drownlight-games-${savedAt.slice(0, 10)}.json`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  download(`drownlight-games-${savedAt.slice(0, 10)}.json`, JSON.stringify({ savedAt, games: [...games.values()] }));
   return games.size;
 }

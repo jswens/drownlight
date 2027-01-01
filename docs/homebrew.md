@@ -1,5 +1,28 @@
 # Changing the rules
 
+You can change cards and rules in the app, or in the files. Either way, new games use the changes straight away and games in progress keep the rules they started with.
+
+## In the app
+
+Open `/host` with the host key and choose **Cards** or **Rules**. Press anything to change it.
+
+**Import many at once** takes a CSV file, cells pasted from a spreadsheet, or JSON. It shows what will change, and what is wrong, before you save. Download the current cards to see the columns:
+
+| id       | name     | flags     | cost | copies | gain           | sway | cannon | manual | homebrew | text |
+| -------- | -------- | --------- | ---- | ------ | -------------- | ---- | ------ | ------ | -------- | ---- |
+| smuggler | Smuggler | toll; sea | 3    | 2      | coin 1; draw 1 | 1    | 1      |        | yes      |      |
+
+- Flags and rewards can be written as ids or as names.
+- Leave `id` out and it is made from the name. A name that is already there updates that card.
+- Columns you leave out keep what the card had. An empty cell clears it.
+- Cards missing from the import stay, unless you tick the box to remove them.
+
+Board spaces, prizes, tricks and settings have spreadsheets of their own on the Rules page. Pictures are added one by one, by pressing a card.
+
+Changes made in the app are laid over the files. Once a card or setting has been changed in the app, editing it in the files does nothing until you put the original back in the app.
+
+## In the files
+
 Everything here is in `content/`. After an edit, run `npm run validate`; it says what is wrong and where, such as `cards.json storm-pilot.gain: "cruw" is not a reward`. New games use the new files straight away, with no restart. Games in progress keep the rules they started with.
 
 Editors such as VS Code complete field names in these files, because each points at a schema.

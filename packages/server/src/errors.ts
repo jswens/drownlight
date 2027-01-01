@@ -13,9 +13,12 @@ export const STATUS = {
 /** An error the player should hear about. Anything else becomes a plain "internal" error. */
 export class AppError extends Error {
   readonly code: ApiErrorCode;
-  constructor(code: ApiErrorCode, message: string) {
+  /** Everything that is wrong, when there can be several things. */
+  readonly problems: string[] | undefined;
+  constructor(code: ApiErrorCode, message: string, problems?: string[]) {
     super(message);
     this.name = 'AppError';
     this.code = code;
+    this.problems = problems;
   }
 }

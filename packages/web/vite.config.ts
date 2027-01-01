@@ -12,7 +12,7 @@ const copyContent = (outDir: string): Plugin => ({
   closeBundle: () =>
     cpSync(content, join(import.meta.dirname, outDir, 'content'), {
       recursive: true,
-      filter: (path) => !/schema$|uploads$|overrides\.json$/.test(path),
+      filter: (path) => !/schema$|uploads$|(overrides|edits)\.json$/.test(path),
     }),
 });
 

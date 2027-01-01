@@ -1,7 +1,7 @@
 import type { GameWatched, HiddenCards } from '@drownlight/protocol';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ThemeStore } from '../../theme-store.ts';
-import { GameProvider, useGame, type Game } from '../../ui/game-context.tsx';
+import { GameProvider, useGame } from '../../ui/game-context.tsx';
 import { HandCard, PrizeCard, SpaceCard, TrickCard } from '../../ui/parts/Card.tsx';
 import { Mat } from '../../ui/parts/Mat.tsx';
 import { Nameplates } from '../../ui/parts/Nameplates.tsx';
@@ -13,42 +13,10 @@ import { api } from '../api.ts';
 import { followMoves } from '../live.ts';
 import { createServerThemeStore } from '../server-theme-store.ts';
 import type { HostPageProps } from './HostWindow.tsx';
+import { lookingOn } from './looking-on.ts';
 import { Ago, status } from './status.tsx';
 
-const NOTHING = async () => false;
 const ignore = () => {};
-
-/** What the board needs to draw itself for someone who isn't at the table: no seat, no cards and no moves. */
-function asWatcher({ game, pack, view }: GameWatched, themes: ThemeStore, theme: Game['theme']): Game {
-  const own = { hand: [], deck: [], discard: [], tricks: [], trickOrder: 'never' } as const;
-  const watched = { ...view, seat: -1, own: { ...own, hand: [], deck: [], discard: [], tricks: [] }, canUndo: false };
-  return {
-    session: {
-      game,
-      pack,
-      getSnapshot: () => ({ seq: game.seq, view: watched }),
-      subscribe: () => ignore,
-      submit: async () => {},
-    },
-    themes,
-    pack,
-    theme,
-    view: watched,
-    myTurn: false,
-    selection: { card: null, space: null },
-    busy: false,
-    error: null,
-    news: [],
-    who: (seat) => game.players[seat]?.name ?? `Player ${seat + 1}`,
-    t: (template) => theme.text(template),
-    canSend: () => false,
-    pickCard: ignore,
-    pickSpace: ignore,
-    act: NOTHING,
-    open: ignore,
-    close: ignore,
-  };
-}
 
 const Cards = ({ title, ids, kind }: { title: string; ids: string[]; kind: 'card' | 'trick' }) => (
   <div>
@@ -111,7 +79,7 @@ function Watching({
   const { pack, view } = watched;
   const spaces = Object.keys(pack.spaces);
   return (
-    <GameProvider value={asWatcher(watched, themes, theme)}>
+    <GameProvider value={lookingOn({ game: watched.game, pack, view, themes, theme })}>
       {/* Disabled, because nothing on the host's board can be pressed. */}
       <fieldset disabled className="board host-board" aria-label="The table">
         <div className="mat">

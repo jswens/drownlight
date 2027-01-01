@@ -4,6 +4,8 @@ import { RequestFailed } from '../api.ts';
 import { HOST_KEY, saveHostKey, savedHostKey } from '../server-theme-store.ts';
 import { GameList } from './GameList.tsx';
 import './host.css';
+import { CardsPage } from './CardsPage.tsx';
+import { RulesPage } from './RulesPage.tsx';
 import { WatchGame } from './WatchGame.tsx';
 
 export interface HostPageProps {
@@ -36,16 +38,32 @@ function AskForKey({ wrong, onKey }: { wrong: boolean; onKey: (key: string) => v
   );
 }
 
-const Page = ({ children }: { children: ReactNode }) => <main className="page host">{children}</main>;
+const PAGES = { '': 'Games', cards: 'Cards', rules: 'Rules' } as const;
 
-/** The host's window: every game at `/host`, and one of them at `/host/<game>`. Only for looking, never for playing. */
-export function HostWindow({ gameId }: { gameId: string | null }) {
+const Page = ({ at, children }: { at: string; children: ReactNode }) => (
+  <main className="page host">
+    <nav className="host-nav" aria-label="Host">
+      {Object.entries(PAGES).map(([path, name]) => (
+        <a key={path} href={path ? `/host/${path}` : '/host'} aria-current={path === at ? 'page' : undefined}>
+          {name}
+        </a>
+      ))}
+    </nav>
+    {children}
+  </main>
+);
+
+/**
+ * The host's window. `/host` lists every game and `/host/<game>` shows one, for looking and never for playing.
+ * `/host/cards` and `/host/rules` change what new games are made of. Games have longer ids, so they can't be confused.
+ */
+export function HostWindow({ at }: { at: string }) {
   const [hostKey, setHostKey] = useState(savedHostKey);
   const [wrong, setWrong] = useState(false);
   if (!hostKey)
     return (
-      <Page>
-        <h1>All games</h1>
+      <Page at={at}>
+        <h1>For the host</h1>
         <AskForKey
           wrong={wrong}
           onKey={(key) => {
@@ -66,5 +84,15 @@ export function HostWindow({ gameId }: { gameId: string | null }) {
       return (error as Error).message;
     },
   };
-  return <Page>{gameId ? <WatchGame id={gameId} {...props} /> : <GameList {...props} />}</Page>;
+  const page =
+    at === '' ? (
+      <GameList {...props} />
+    ) : at === 'cards' ? (
+      <CardsPage {...props} />
+    ) : at === 'rules' ? (
+      <RulesPage {...props} />
+    ) : (
+      <WatchGame id={at} {...props} />
+    );
+  return <Page at={at}>{page}</Page>;
 }

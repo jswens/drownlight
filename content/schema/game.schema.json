@@ -7,6 +7,7 @@
     },
     "id": {
       "type": "string",
+      "maxLength": 60,
       "pattern": "^[a-z][a-z0-9-]*$"
     },
     "players": {
@@ -34,6 +35,7 @@
       "type": "array",
       "items": {
         "type": "string",
+        "maxLength": 60,
         "pattern": "^[a-z][a-z0-9-]*$"
       }
     },
@@ -45,6 +47,7 @@
         "properties": {
           "id": {
             "type": "string",
+            "maxLength": 60,
             "pattern": "^[a-z][a-z0-9-]*$"
           },
           "standing": {
@@ -68,12 +71,14 @@
         },
         "winResource": {
           "type": "string",
+          "maxLength": 60,
           "pattern": "^[a-z][a-z0-9-]*$"
         },
         "tieBreak": {
           "type": "array",
           "items": {
             "type": "string",
+            "maxLength": 60,
             "pattern": "^[a-z][a-z0-9-]*$"
           }
         },
@@ -94,12 +99,13 @@
         },
         "crewResource": {
           "type": "string",
+          "maxLength": 60,
           "pattern": "^[a-z][a-z0-9-]*$"
         },
         "maxCrewPerSend": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 9007199254740991
+          "maximum": 999
         },
         "strength": {
           "type": "object",
@@ -107,17 +113,17 @@
             "crew": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991
+              "maximum": 999
             },
             "beast": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991
+              "maximum": 999
             },
             "cannon": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991
+              "maximum": 999
             }
           },
           "required": [
@@ -139,12 +145,13 @@
               "type": "object",
               "propertyNames": {
                 "type": "string",
+                "maxLength": 60,
                 "pattern": "^[a-z][a-z0-9-]*$"
               },
               "additionalProperties": {
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 9007199254740991
+                "maximum": 999
               }
             }
           },
@@ -164,12 +171,13 @@
               "type": "object",
               "propertyNames": {
                 "type": "string",
+                "maxLength": 60,
                 "pattern": "^[a-z][a-z0-9-]*$"
               },
               "additionalProperties": {
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 9007199254740991
+                "maximum": 999
               }
             }
           },
@@ -182,7 +190,7 @@
         "closedSpacesPerRound": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 9007199254740991
+          "maximum": 999
         },
         "beastPrize": {
           "type": "object",
@@ -237,41 +245,44 @@
           "type": "object",
           "propertyNames": {
             "type": "string",
+            "maxLength": 60,
             "pattern": "^[a-z][a-z0-9-]*$"
           },
           "additionalProperties": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 9007199254740991
+            "maximum": 999
           }
         },
         "standing": {
           "type": "object",
           "propertyNames": {
             "type": "string",
+            "maxLength": 60,
             "pattern": "^[a-z][a-z0-9-]*$"
           },
           "additionalProperties": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 9007199254740991
+            "maximum": 999
           }
         },
         "tricks": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 9007199254740991
+          "maximum": 999
         },
         "deck": {
           "type": "object",
           "propertyNames": {
             "type": "string",
+            "maxLength": 60,
             "pattern": "^[a-z][a-z0-9-]*$"
           },
           "additionalProperties": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 9007199254740991
+            "maximum": 999
           }
         }
       },
@@ -290,6 +301,7 @@
         "properties": {
           "id": {
             "type": "string",
+            "maxLength": 60,
             "pattern": "^[a-z][a-z0-9-]*$"
           },
           "name": {
@@ -298,6 +310,7 @@
           },
           "default": {
             "type": "string",
+            "maxLength": 60,
             "pattern": "^[a-z][a-z0-9-]*$"
           },
           "options": {
@@ -308,6 +321,7 @@
               "properties": {
                 "id": {
                   "type": "string",
+                  "maxLength": 60,
                   "pattern": "^[a-z][a-z0-9-]*$"
                 },
                 "name": {
@@ -324,12 +338,14 @@
                     },
                     "winResource": {
                       "type": "string",
+                      "maxLength": 60,
                       "pattern": "^[a-z][a-z0-9-]*$"
                     },
                     "tieBreak": {
                       "type": "array",
                       "items": {
                         "type": "string",
+                        "maxLength": 60,
                         "pattern": "^[a-z][a-z0-9-]*$"
                       }
                     },
@@ -350,12 +366,13 @@
                     },
                     "crewResource": {
                       "type": "string",
+                      "maxLength": 60,
                       "pattern": "^[a-z][a-z0-9-]*$"
                     },
                     "maxCrewPerSend": {
                       "type": "integer",
                       "minimum": 0,
-                      "maximum": 9007199254740991
+                      "maximum": 999
                     },
                     "strength": {
                       "type": "object",
@@ -363,17 +380,17 @@
                         "crew": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 999
                         },
                         "beast": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 999
                         },
                         "cannon": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 9007199254740991
+                          "maximum": 999
                         }
                       },
                       "required": [
@@ -395,12 +412,13 @@
                           "type": "object",
                           "propertyNames": {
                             "type": "string",
+                            "maxLength": 60,
                             "pattern": "^[a-z][a-z0-9-]*$"
                           },
                           "additionalProperties": {
                             "type": "integer",
                             "minimum": 1,
-                            "maximum": 9007199254740991
+                            "maximum": 999
                           }
                         }
                       },
@@ -420,12 +438,13 @@
                           "type": "object",
                           "propertyNames": {
                             "type": "string",
+                            "maxLength": 60,
                             "pattern": "^[a-z][a-z0-9-]*$"
                           },
                           "additionalProperties": {
                             "type": "integer",
                             "minimum": 1,
-                            "maximum": 9007199254740991
+                            "maximum": 999
                           }
                         }
                       },
@@ -438,7 +457,7 @@
                     "closedSpacesPerRound": {
                       "type": "integer",
                       "minimum": 0,
-                      "maximum": 9007199254740991
+                      "maximum": 999
                     },
                     "beastPrize": {
                       "type": "object",

@@ -1,6 +1,6 @@
 /** Plays many games between bots to see how a rules change affects the game: `npm run simulate -- 500 beast-prize=first` */
 import { chooseMove } from '@drownlight/bots';
-import { loadPack } from '@drownlight/content/node';
+import { loadEditedPack } from '@drownlight/content/node';
 import { applyMove, createGame, viewFor, waitingFor } from '@drownlight/engine';
 import { join } from 'node:path';
 
@@ -8,7 +8,7 @@ const args = process.argv.slice(2);
 const games = Number(args.find((a) => /^\d+$/.test(a)) ?? 200);
 const variants = Object.fromEntries(args.filter((a) => a.includes('=')).map((a) => a.split('=') as [string, string]));
 const packId = args.find((a) => a.startsWith('--pack:'))?.slice(7) ?? 'drownlight';
-const pack = loadPack(process.env.CONTENT_DIR ?? join(import.meta.dirname, '..', 'content'), packId);
+const pack = loadEditedPack(process.env.CONTENT_DIR ?? join(import.meta.dirname, '..', 'content'), packId);
 const players = pack.players.max;
 
 const wins = Array.from({ length: players }, () => 0);

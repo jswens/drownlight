@@ -32,7 +32,7 @@ const PAGE = 25;
 
 export interface GameServiceOptions {
   store: GameStore;
-  loadPack(id: string): GamePack;
+  loadPack(id: string): Promise<GamePack>;
   /** Called after every request that changed a game, once it is safely saved. The answer waits for it. */
   onChange?(game: StoredGame): void | Promise<void>;
 }
@@ -64,7 +64,7 @@ const summary = ({ id, theme, seats, state, seq, createdAt, updatedAt }: ListedG
 /** The one place games are created and changed. It owns the rules about who may do what. */
 export class GameService {
   readonly #store: GameStore;
-  readonly #loadPack: (id: string) => GamePack;
+  readonly #loadPack: (id: string) => Promise<GamePack>;
   readonly #onChange: NonNullable<GameServiceOptions['onChange']>;
 
   constructor({ store, loadPack, onChange = () => {} }: GameServiceOptions) {
@@ -74,7 +74,7 @@ export class GameService {
   }
 
   async create(request: z.output<typeof CREATE_GAME>): Promise<GameCreated> {
-    const pack = this.#loadPack(request.pack);
+    const pack = await this.#loadPack(request.pack);
     const { players } = request;
     if (players.length < pack.players.min || players.length > pack.players.max) {
       throw new AppError('badRequest', `This game needs ${pack.players.min} to ${pack.players.max} players.`);

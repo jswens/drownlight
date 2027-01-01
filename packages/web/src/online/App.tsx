@@ -48,7 +48,7 @@ async function openPractice(): Promise<{ session: GameSession; themes: ThemeStor
 /** The app when it is served by the Drownlight server. */
 export function App() {
   const host = /^\/host(?:\/([\w-]+))?\/?$/.exec(location.pathname);
-  return host ? <HostWindow gameId={host[1] ?? null} /> : <PlayerApp />;
+  return host ? <HostWindow at={host[1] ?? ''} /> : <PlayerApp />;
 }
 
 function PlayerApp() {
