@@ -6,7 +6,6 @@ data/
 *.log
 dist-firebase/
 .firebase/
-.firebaserc
 .secret.local
 firebase-debug.log
 firestore-debug.log
